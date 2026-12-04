@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Генератор задач по физике PRO — Банк 500</title>
+<style>
+:root {
+--bg-color: #f2f2f7;
+--card-bg: #ffffff;
+--text-main: #000000;
+--text-secondary: #8e8e93;
+--blue: #007aff;
+--orange: #ff9500;
+--green: #34c759;
+--border-subtle: rgba(142, 142, 147, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+:root {
+--bg-color: #000000;
+--card-bg: #1c1c1e;
+--text-main: #ffffff;
+--text-secondary: #8e8e93;
+}
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+margin: 0; padding: 0;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+background-color: var(--bg-color); color: var(--text-main);
+display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+}
+
+header {
+padding: 14px 16px; text-align: center; font-size: 18px; font-weight: 700;
+border-bottom: 1px solid var(--border-subtle);
+background-color: var(--card-bg);
+display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+
+.saved-badge {
+font-size: 11px; font-weight: 600; color: var(--green);
+background-color: rgba(52, 199, 89, 0.14);
+padding: 3px 8px; border-radius: 999px;
+}
+
+.main-content {
+flex: 1; display: flex; flex-direction: column;
+padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+align-items: center;
+}
+
+.selectors {
+display: flex; flex-direction: column; gap: 10px;
+width: 100%; max-width: 580px; margin-bottom: 16px;
+}
+
+.select-row {
+display: flex; gap: 10px; flex-wrap: wrap;
+}
+
+.select-wrapper {
+position: relative; flex: 1; min-width: 220px; width: 100%;
+}
+
+select {
+width: 100%; padding: 12px 36px 12px 14px; border-radius: 12px;
+border: 1px solid var(--border-subtle);
+background-color: var(--card-bg); color: var(--text-main);
+font-size: 14px; font-weight: 600; appearance: none; -webkit-appearance: none; outline: none;
+box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer;
+text-overflow: ellipsis;
+}
+
+.select-wrapper::after {
+content: "▼"; font-size: 11px; color: var(--blue);
+position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+pointer-events: none;
+}
+
+.task-card {
+background-color: var(--card-bg); border-radius: 20px; padding: 20px;
+box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+gap: 12px; margin-bottom: 16px; max-width: 660px; width: 100%;
+}
+
+.breadcrumb {
+display: flex; flex-direction: column; gap: 6px;
+}
+
+.meta-top {
+display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+
+.section-badge {
+font-size: 11px; color: var(--blue); font-weight: 700;
+text-transform: uppercase; letter-spacing: 0.4px;
+}
+
+.variant-counter {
+font-size: 12px; color: var(--text-secondary); font-weight: 600;
+}
+
+.topic-label {
+display: flex; align-items: center; gap: 8px; font-size: 14px;
+color: var(--text-secondary); font-weight: 600;
+}
+
+.subtopic-pill {
+display: inline-block; align-self: flex-start;
+background-color: rgba(0, 122, 255, 0.12); color: var(--blue);
+font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+}
+
+.question {
+font-size: 16px; font-weight: 500; line-height: 1.58; margin: 2px 0 0 0;
+white-space: pre-line;
+}
+
+.divider { height: 1px; background-color: var(--border-subtle); margin: 2px 0; }
+
+.hint, .solution {
+font-size: 14.5px; line-height: 1.55; gap: 10px;
+align-items: flex-start; display: none; white-space: pre-line;
+padding: 12px; border-radius: 12px;
+}
+
+.hint.show, .solution.show { display: flex; }
+.hint { color: var(--orange); background-color: rgba(255, 149, 0, 0.11); }
+.solution { color: var(--green); background-color: rgba(52, 199, 89, 0.11); }
+
+.hint-icon, .solution-icon { font-size: 18px; line-height: 1.25; }
+
+.controls {
+display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 26px;
+background-color: var(--card-bg); border-top: 1px solid var(--border-subtle);
+align-items: center;
+}
+
+.controls-inner {
+width: 100%; max-width: 660px; display: flex; flex-direction: column; gap: 10px;
+}
+
+.btn-row { display: flex; gap: 10px; }
+
+button {
+flex: 1; padding: 13px; border: none; border-radius: 12px;
+font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+display: flex; justify-content: center; align-items: center; gap: 8px;
+}
+
+button:active { opacity: 0.7; }
+.btn-outline { background-color: transparent; color: var(--blue); border: 1px solid var(--blue); }
+.btn-primary { background-color: var(--blue); color: white; }
+</style>
+</head>
+<body>
+
+<header>
+<span>Задачи по физике PRO</span>
+<span class="saved-badge" id="save-status">Прогресс сохранён</span>
+</header>
+
+<div class="main-content">
+<div class="selectors">
+<div class="select-row">
+<div class="select-wrapper">
+<select id="section-select" aria-label="Раздел физики">
+<option value="0" selected>1. Механика</option>
+<option value="1">2. Молекулярная физика и термодинамика</option>
+<option value="2">3. Электродинамика</option>
+<option value="3">4. Оптика</option>
+<option value="4">5. Специальная теория относительности (СТО)</option>
+<option value="5">6. Квантовая и ядерная физика</option>
+<option value="6">7. Элементы астрофизики и метод познания</option>
+</select>
+</div>
+<div class="select-wrapper">
+<select id="topic-select" aria-label="Тема раздела">
+<option value="0" selected>Кинематика</option>
+<option value="1">Динамика</option>
+<option value="2">Законы сохранения</option>
+<option value="3">Статика</option>
+<option value="4">Механика жидкостей и газов</option>
+<option value="5">Механические колебания и волны</option>
+</select>
+</div>
+</div>
+<div class="select-wrapper">
+<select id="subtopic-select" aria-label="Подтема">
+<option value="Система отсчёта" selected>Система отсчёта</option>
+<option value="Путь и перемещение">Путь и перемещение</option>
+<option value="Скорость">Скорость</option>
+<option value="Ускорение">Ускорение</option>
+<option value="Равномерное и равноускоренное движение">Равномерное и равноускоренное движение</option>
+<option value="Движение по окружности">Движение по окружности</option>
+<option value="Баллистика">Баллистика</option>
+</select>
+</div>
+</div>
+
+<div class="task-card">
+<div class="breadcrumb">
+<div class="meta-top">
+<span class="section-badge" id="section-name">1. Механика</span>
+<span class="variant-counter" id="variant-counter">Задача №1 из 500</span>
+</div>
+<div class="topic-label">
+<span id="topic-icon">🏃</span>
+<span id="topic-name">Кинематика</span>
+</div>
+<span class="subtopic-pill" id="subtopic-name">Система отсчёта</span>
+</div>
+
+<p class="question" id="question">Загрузка задачи...</p>
+
+<div class="divider"></div>
+
+<div class="hint" id="hint-box">
+<span class="hint-icon">💡</span>
+<span id="hint-text"></span>
+</div>
+
+<div class="solution" id="solution-box">
+<span class="solution-icon">✅</span>
+<span id="solution-text"></span>
+</div>
+</div>
+</div>
+
+<div class="controls">
+<div class="controls-inner">
+<div class="btn-row">
+<button type="button" class="btn-outline" id="btn-hint">💡 Формулы</button>
+<button type="button" class="btn-outline" id="btn-solution">👁 Ответы</button>
+</div>
+<button type="button" class="btn-primary" id="btn-new">🔄 Следующая задача (до 500)</button>
+</div>
+</div>
+
+<script>
+function initPhysicsGenerator() {
+if (window.__physicsGen500Initialized) return;
+window.__physicsGen500Initialized = true;
+
+var g = 10;
+var pi = Math.PI;
+var TOTAL_TASKS = 500;
+var STORAGE_KEY = "physics_pro_500_progress_v1";
+
+function rand(min, max) {
+return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function choice(arr) {
+return arr[rand(0, arr.length - 1)];
+}
+
+function fmt(num) {
+if (typeof num !== "number" || !isFinite(num)) return "0";
+var rounded = Math.round(num * 100) / 100;
+if (rounded === 0) return "0";
+return String(rounded);
+}
+
+function loadProgress() {
+try {
+if (window.localStorage) {
+var raw = window.localStorage.getItem(STORAGE_KEY);
+if (raw) {
+var parsed = JSON.parse(raw);
+if (parsed && typeof parsed === "object") {
+return parsed;
+}
+}
+}
+} catch (e) {}
+return { secIdx: 0, topIdx: 0, subIdx: 0, taskNum: 1 };
+}
+
+function saveProgress(state) {
+try {
+if (window.localStorage) {
+window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+} catch (e) {}
+}
+
+var CATALOG = [
+{
+title: "1. Механика",
+topics: [
+{
+name: "Кинематика",
+icon: "🏃",
+subtopics: [
+"Система отсчёта",
+"Путь и перемещение",
+"Скорость",
+"Ускорение",
+"Равномерное и равноускоренное движение",
+"Движение по окружности",
+"Баллистика"
+]
+},
+{
+name: "Динамика",
+icon: "⚙️",
+subtopics: [
+"Законы Ньютона",
+"Сила тяжести",
+"Сила упругости",
+"Сила трения",
+"Вес",
+"Невесомость",
+"Закон всемирного тяготения"
+]
+},
+{
+name: "Законы сохранения",
+icon: "⚡️",
+subtopics: [
+"Импульс тела и системы",
+"Закон сохранения импульса",
+"Реактивное движение",
+"Механическая работа и мощность",
+"Кинетическая и потенциальная энергия",
+"Закон сохранения механической энергии"
+]
+},
+{
+name: "Статика",
+icon: "⚖️",
+subtopics: [
+"Равновесие тел",
+"Момент силы",
+"Плечо силы",
+"Центр масс",
+"Простые механизмы"
+]
+},
+{
+name: "Механика жидкостей и газов",
+icon: "💧",
+subtopics: [
+"Давление",
+"Закон Паскаля",
+"Сила Архимеда",
+"Плавание тел",
+"Уравнение неразрывности",
+"Уравнение Бернулли"
+]
+},
+{
+name: "Механические колебания и волны",
+icon: "〰️",
+subtopics: [
+"Свободные и вынужденные колебания",
+"Маятники",
+"Резонанс",
+"Длина и скорость волны",
+"Звук"
+]
+}
+]
+},
+{
+title: "2. Молекулярная физика и термодинамика",
+topics: [
+{
+name: "Основы МКТ",
+icon: "💨",
+subtopics: [
+"Строение вещества",
+"Тепловое движение",
+"Температура",
+"Идеальный газ",
+"Уравнение Менделеева — Клапейрона",
+"Изопроцессы"
+]
+},
+{
+name: "Термодинамика",
+icon: "🔥",
+subtopics: [
+"Внутренняя энергия",
+"Количество теплоты",
+"Работа газа",
+"Первое начало термодинамики",
+"Адиабатный процесс",
+"Тепловые двигатели и КПД",
+"Второе начало термодинамики"
+]
+},
+{
+name: "Свойства паров, жидкостей и твёрдых тел",
+icon: "🧊",
+subtopics: [
+"Насыщенный и ненасыщенный пар",
+"Влажность воздуха",
+"Поверхностное натяжение",
+"Смачивание и капиллярность",
+"Кристаллические и аморфные тела",
+"Плавление, кристаллизация, испарение и кипение"
+]
+}
+]
+},
+{
+title: "3. Электродинамика",
+topics: [
+{
+name: "Электростатика",
+icon: "⚡",
+subtopics: [
+"Электрический заряд",
+"Закон сохранения заряда",
+"Закон Кулона",
+"Электрическое поле и его напряжённость",
+"Потенциал и разность потенциалов",
+"Проводники и диэлектрики в электрическом поле",
+"Электроёмкость и конденсаторы"
+]
+},
+{
+name: "Постоянный электрический ток",
+icon: "🔋",
+subtopics: [
+"Сила тока",
+"Напряжение",
+"Сопротивление",
+"Закон Ома для участка и полной цепи",
+"Последовательное и параллельное соединение проводников",
+"Работа и мощность тока",
+"Закон Джоуля — Ленца",
+"ЭДС"
+]
+},
+{
+name: "Магнитное поле",
+icon: "🧲",
+subtopics: [
+"Взаимодействие токов",
+"Вектор магнитной индукции",
+"Сила Ампера",
+"Сила Лоренца",
+"Магнитный поток"
+]
+},
+{
+name: "Электромагнитная индукция",
+icon: "🔄",
+subtopics: [
+"Закон электромагнитной индукции Фарадея",
+"Правило Ленца",
+"Самоиндукция",
+"Индуктивность",
+"Энергия магнитного поля",
+"Трансформаторы"
+]
+},
+{
+name: "Электромагнитные колебания и волны",
+icon: "📡",
+subtopics: [
+"Колебательный контур",
+"Переменный ток",
+"Электромагнитные волны и их свойства",
+"Шкала электромагнитных волн"
+]
+}
+]
+},
+{
+title: "4. Оптика",
+topics: [
+{
+name: "Геометрическая оптика",
+icon: "🔍",
+subtopics: [
+"Прямолинейное распространение света",
+"Отражение и преломление света",
+"Полное внутреннее отражение",
+"Плоские и сферические зеркала",
+"Тонкие линзы и формула линзы",
+"Оптические приборы"
+]
+},
+{
+name: "Волновая оптика",
+icon: "🌈",
+subtopics: [
+"Дисперсия света",
+"Интерференция",
+"Дифракция",
+"Дифракционная решётка",
+"Поляризация света"
+]
+}
+]
+},
+{
+title: "5. Специальная теория относительности (СТО)",
+topics: [
+{
+name: "Специальная теория относительности (СТО)",
+icon: "🚀",
+subtopics: [
+"Постулаты Эйнштейна",
+"Относительность одновременности",
+"Замедление времени и сокращение длины",
+"Релятивистский импульс и взаимосвязь массы и энергии"
+]
+}
+]
+},
+{
+title: "6. Квантовая и ядерная физика",
+topics: [
+{
+name: "Квантовая оптика и физика атома",
+icon: "⚛️",
+subtopics: [
+"Тепловое излучение",
+"Гипотеза Планка",
+"Фотон",
+"Фотоэффект и уравнение Эйнштейна",
+"Корпускулярно-волновой дуализм",
+"Модели атома",
+"Постулаты Бора",
+"Линейчатые спектры"
+]
+},
+{
+name: "Физика атомного ядра",
+icon: "☢️",
+subtopics: [
+"Состав ядра",
+"Дефект масс и энергия связи",
+"Радиоактивность и закон радиоактивного распада",
+"Ядерные реакции",
+"Цепная реакция деления и термоядерный синтез"
+]
+}
+]
+},
+{
+title: "7. Элементы астрофизики и метод познания",
+topics: [
+{
+name: "Астрофизика",
+icon: "🪐",
+subtopics: [
+"Солнечная система",
+"Звёзды и их эволюция",
+"Галактики",
+"Строение и эволюция Вселенной"
+]
+},
+{
+name: "Физический эксперимент",
+icon: "📏",
+subtopics: [
+"Измерительные приборы",
+"Прямые и косвенные измерения",
+"Абсолютная и относительная погрешность"
+]
+}
+]
+}
+];
+
+function buildInclinedPlaneDownTask(idx) {
+var angles = [30, 37, 45];
+var ang = angles[idx % angles.length];
+var rad = ang * pi / 180;
+var sinA = Math.sin(rad);
+var cosA = Math.cos(rad);
+var len_cm = rand(60, 160);
+var len_m = len_cm / 100;
+
+if (idx % 2 === 0) {
+var a = g * sinA;
+var t = Math.sqrt((2 * len_m) / a);
+var v_avg = len_m / t;
+return {
+q: "Небольшой брусок кладут на гладкую наклонную плоскость длиной " + len_cm + " см с углом наклона " + ang + "°.\n\nа) С каким ускорением будет двигаться брусок?\nб) За какое время брусок соскользнёт с наклонной плоскости?\nв) Чему будет равна средняя скорость бруска за всё время движения по наклонной плоскости?",
+h: "1. Гладкая плоскость ⇒ трения нет: m·a = m·g·sin(α) ⇒ a = g·sin(α)\n2. l = a·t²/2 ⇒ t = √(2l/a)\n3. v_ср = l / t",
+s: "а) a = 10 · sin(" + ang + "°) ≈ " + fmt(a) + " м/с²\nб) t = √(2 · " + fmt(len_m) + " / " + fmt(a) + ") ≈ " + fmt(t) + " с\nв) v_ср = " + fmt(len_m) + " / " + fmt(t) + " ≈ " + fmt(v_avg) + " м/с"
+};
+} else {
+var m_g = rand(250, 800);
+var m_kg = m_g / 1000;
+var mu = choice([0.1, 0.15, 0.2, 0.25]);
+var N = m_kg * g * cosA;
+var a_f = g * (sinA - mu * cosA);
+if (a_f < 0.2) a_f = 0.2;
+var v_end = Math.sqrt(2 * a_f * len_m);
+return {
+q: "Небольшой брусок массой " + m_g + " г кладут на наклонную плоскость длиной " + fmt(len_m) + " м с углом наклона " + ang + "°. Коэффициент трения между бруском и плоскостью равен " + mu + ".\n\nа) Чему будет равна действующая на брусок со стороны плоскости сила нормальной реакции?\nб) С каким ускорением будет двигаться брусок?\nв) Чему будет равна скорость бруска в конце плоскости?",
+h: "1. N = m·g·cos(α)\n2. F_тр = μ·N; m·a = m·g·sin(α) - μ·m·g·cos(α)\n3. v = √(2·a·l)",
+s: "а) N = " + fmt(m_kg) + " · 10 · cos(" + ang + "°) ≈ " + fmt(N) + " Н\nб) a = 10 · (sin(" + ang + "°) - " + mu + "·cos(" + ang + "°)) ≈ " + fmt(a_f) + " м/с²\nв) v = √(2 · " + fmt(a_f) + " · " + fmt(len_m) + ") ≈ " + fmt(v_end) + " м/с"
+};
+}
+}
+
+function buildInclinedPlaneUpTask(idx) {
+var angles = [30, 37, 45];
+var ang = angles[idx % angles.length];
+var rad = ang * pi / 180;
+var sinA = Math.sin(rad);
+var cosA = Math.cos(rad);
+
+if (idx % 2 === 0) {
+var s_m = choice([1.0, 1.5, 2.0, 2.5]);
+var a_up = g * sinA;
+var v0 = Math.sqrt(2 * a_up * s_m);
+var t_up = v0 / a_up;
+return {
+q: "Небольшой брусок толкают вверх вдоль длинной гладкой наклонной плоскости с углом наклона " + ang + "°. Брусок проходит вверх вдоль наклонной плоскости путь, равный " + s_m + " м, до остановки.\n\nа) Чему будет равно ускорение бруска и как оно будет направлено?\nб) Чему равна начальная скорость бруска?\nв) Сколько времени брусок будет двигаться вверх?",
+h: "1. Вдоль гладкой плоскости: a = g·sin(α) вниз по плоскости\n2. v₀ = √(2·a·S)\n3. t = v₀ / a",
+s: "а) a ≈ " + fmt(a_up) + " м/с², направлено вниз вдоль наклонной плоскости\nб) v₀ = √(2 · " + fmt(a_up) + " · " + s_m + ") ≈ " + fmt(v0) + " м/с\nв) t = " + fmt(v0) + " / " + fmt(a_up) + " ≈ " + fmt(t_up) + " с"
+};
+} else {
+var m_g = rand(300, 900);
+var m_kg = m_g / 1000;
+var v0_start = rand(2, 6);
+var mu = choice([0.1, 0.2, 0.25]);
+var N = m_kg * g * cosA;
+var a_dec = g * (sinA + mu * cosA);
+var s_stop = (v0_start * v0_start) / (2 * a_dec);
+return {
+q: "Небольшой брусок массой " + m_g + " г толкают вверх вдоль длинной наклонной плоскости с углом наклона " + ang + "° с начальной скоростью " + v0_start + " м/с. Коэффициент трения между бруском и плоскостью равен " + mu + ".\n\nа) Чему будет равна действующая на брусок со стороны плоскости сила нормальной реакции?\nб) Чему будет равно ускорение бруска и как оно будет направлено?\nв) Какой путь пройдёт брусок до остановки?",
+h: "1. N = m·g·cos(α)\n2. При движении вверх: a = g·(sin(α) + μ·cos(α)) вниз вдоль плоскости\n3. S = v₀² / (2·a)",
+s: "а) N = " + fmt(m_kg) + " · 10 · cos(" + ang + "°) ≈ " + fmt(N) + " Н\nб) a ≈ " + fmt(a_dec) + " м/с², направлено вниз вдоль наклонной плоскости\nв) S = " + v0_start + "² / (2 · " + fmt(a_dec) + ") ≈ " + fmt(s_stop) + " м"
+};
+}
+}
+
+function buildDomainMultiStepTask(topName, sub, idx) {
+    // Каждый вызов выбирает не только новые числа, но и другой тип физической задачи.
+    // Вопросы, неизвестная величина и сюжет зависят от раздела и подтемы.
+    var variant = rand(0, 3);
+    var m, v, t, a, s, F, rho, p, U, I, R, Q, c, dt, result;
+
+    if (topName === "Кинематика") {
+        if (sub === "Баллистика" || (sub === "Движение по окружности" && variant === 3)) {
+            var v0 = rand(10, 30), ang = choice([30, 45, 60]);
+            var rad = ang * pi / 180;
+            if (variant === 0) {
+                var h = Math.pow(v0 * Math.sin(rad), 2) / (2 * g);
+                return {q:"Футболист ударил по мячу, сообщив ему начальную скорость " + v0 + " м/с под углом " + ang + "° к горизонту. Сопротивлением воздуха пренебречь. Какой максимальной высоты достигнет мяч?",h:"По вертикали: vᵧ₀ = v₀·sin(α). В верхней точке vᵧ = 0. Используйте H = vᵧ₀²/(2g).",s:"H = ("+v0+"·sin("+ang+"°))²/(2·10) ≈ "+fmt(h)+" м"};
+            }
+            if (variant === 1) {
+                var flight = 2 * v0 * Math.sin(rad) / g;
+                return {q:"Камень бросили с земли со скоростью " + v0 + " м/с под углом " + ang + "° к горизонту. Через какое время камень вернётся на исходную высоту?",h:"Время подъёма равно v₀·sin(α)/g. Полное время полёта вдвое больше.",s:"t = 2·"+v0+"·sin("+ang+"°)/10 ≈ "+fmt(flight)+" с"};
+            }
+            if (variant === 2) {
+                var range = v0*v0*Math.sin(2*rad)/g;
+                return {q:"Снаряд выпущен с горизонтальной поверхности со скоростью " + v0 + " м/с под углом " + ang + "° к горизонту. Определите дальность полёта.",h:"Для тела, возвращающегося на исходную высоту: L = v₀²·sin(2α)/g.",s:"L = "+v0+"²·sin("+ (2*ang) +"°)/10 ≈ "+fmt(range)+" м"};
+            }
+            var omegaV = rand(2,8), radius = rand(2,6), centr = omegaV*omegaV*radius;
+            return {q:"Колесо аттракциона вращается с линейной скоростью кабинок " + omegaV + " м/с. Радиус вращения равен " + radius + " м. Чему равно центростремительное ускорение кабинки?",h:"При движении по окружности aц = v²/R.",s:"aц = "+omegaV+"²/"+radius+" = "+fmt(centr)+" м/с²"};
+        }
+
+        if (variant === 0) {
+            v = rand(4,18); t = rand(3,12); s = v*t;
+            return {q:"Велосипедист равномерно движется по прямой со скоростью "+v+" м/с. Какое расстояние он преодолеет за "+t+" с?",h:"При равномерном движении S = v·t.",s:"S = "+v+"·"+t+" = "+s+" м"};
+        }
+        if (variant === 1) {
+            s = rand(80,360); t = rand(8,30); v = s/t;
+            return {q:"Автомобиль проехал "+s+" м за "+t+" с, двигаясь равномерно. Определите скорость автомобиля в м/с.",h:"Скорость равномерного движения: v = S/t.",s:"v = "+s+"/"+t+" = "+fmt(v)+" м/с"};
+        }
+        if (variant === 2) {
+            v = rand(2,8); a = rand(1,4); t = rand(3,7); var vf = v+a*t;
+            return {q:"Самокатчик двигался со скоростью "+v+" м/с и начал разгоняться с постоянным ускорением "+a+" м/с². Какой станет его скорость через "+t+" с?",h:"Для равноускоренного движения v = v₀ + at.",s:"v = "+v+" + "+a+"·"+t+" = "+vf+" м/с"};
+        }
+        v = rand(12,25); a = rand(2,5); var stop = v*v/(2*a);
+        return {q:"Поезд двигался со скоростью "+v+" м/с и начал тормозить с ускорением, модуль которого равен "+a+" м/с². Какой путь он пройдёт до полной остановки?",h:"В конце торможения v = 0. Используйте v² = v₀² − 2aS.",s:"S = "+v+"²/(2·"+a+") = "+fmt(stop)+" м"};
+    }
+
+    if (topName === "Динамика") {
+        if (sub === "Сила упругости") {
+            var k = rand(100,500), xcm = rand(2,12), xmet = xcm/100, fel = k*xmet;
+            return {q:"Пружину жёсткостью "+k+" Н/м растянули на "+xcm+" см. Чему равна сила упругости?",h:"Закон Гука: Fупр = k·x. Переведите удлинение в метры.",s:"x = "+xcm+"/100 = "+fmt(xmet)+" м; Fупр = "+k+"·"+fmt(xmet)+" = "+fmt(fel)+" Н"};
+        }
+        if (sub === "Сила тяжести" || sub === "Вес" || variant === 0) {
+            m = rand(2,25); F=m*g;
+            return {q:"На поверхности Земли находится тело массой "+m+" кг. Определите силу тяжести, действующую на тело. Принять g = 10 м/с².",h:"Сила тяжести определяется формулой Fтяж = m·g.",s:"Fтяж = "+m+"·10 = "+F+" Н"};
+        }
+        if (sub === "Закон всемирного тяготения") {
+            var massA = rand(2,8), massB = rand(3,9), dist = rand(2,5), grav = 6.67e-11*massA*massB/(dist*dist);
+            return {q:"Два небольших тела массами "+massA+" кг и "+massB+" кг находятся на расстоянии "+dist+" м друг от друга. Найдите силу их гравитационного притяжения. G = 6,67·10⁻¹¹ Н·м²/кг².",h:"Закон всемирного тяготения: F = G·m₁·m₂/r².",s:"F = 6,67·10⁻¹¹·"+massA+"·"+massB+"/"+dist+"² ≈ "+grav.toExponential(3)+" Н"};
+        }
+        m = rand(2,12); var mu = choice([0.1,0.2,0.25,0.3]), pull = rand(30,100);
+        var friction = mu*m*g, acc = (pull-friction)/m;
+        if (acc < 0) acc = 0;
+        if (variant === 1) return {q:"Ящик массой "+m+" кг тянут по горизонтальному полу. Коэффициент трения равен "+mu+". Найдите силу трения скольжения. Принять g = 10 м/с².",h:"На горизонтальной поверхности N = mg, а Fтр = μN.",s:"Fтр = "+mu+"·"+m+"·10 = "+fmt(friction)+" Н"};
+        if (variant === 2) return {q:"На тело массой "+m+" кг действует горизонтальная сила "+pull+" Н. Коэффициент трения равен "+mu+". С каким ускорением движется тело?",h:"Равнодействующая Fрез = F − Fтр; затем a = Fрез/m. Fтр = μmg.",s:"Fтр = "+fmt(friction)+" Н; a = ("+pull+" − "+fmt(friction)+")/"+m+" = "+fmt(acc)+" м/с²"};
+        return {q:"Брусок массой "+m+" кг покоится на горизонтальной поверхности. Какую минимальную горизонтальную силу нужно приложить, чтобы равномерно перемещать его, если коэффициент трения равен "+mu+"?",h:"При равномерном движении равнодействующая равна нулю, поэтому приложенная сила равна силе трения: F = μmg.",s:"F = "+mu+"·"+m+"·10 = "+fmt(friction)+" Н"};
+    }
+
+    if (topName === "Законы сохранения") {
+        if (variant === 0) {
+            m=rand(2,10); v=rand(3,12); var momentum=m*v;
+            return {q:"Тележка массой "+m+" кг движется со скоростью "+v+" м/с. Найдите импульс тележки.",h:"Импульс тела p = m·v.",s:"p = "+m+"·"+v+" = "+momentum+" кг·м/с"};
+        }
+        if (variant === 1) {
+            var mA=rand(2,8), mB=rand(2,8), vA=rand(3,10), joined=mA*vA/(mA+mB);
+            return {q:"Тележка массой "+mA+" кг движется со скоростью "+vA+" м/с и сталкивается с неподвижной тележкой массой "+mB+" кг. После удара тележки сцепляются. Найдите их общую скорость.",h:"Используйте закон сохранения импульса: m₁v₁ = (m₁+m₂)u.",s:"u = "+mA+"·"+vA+"/("+mA+"+"+mB+") = "+fmt(joined)+" м/с"};
+        }
+        if (variant === 2) {
+            m=rand(1,5); var height=rand(2,12), energy=m*g*height;
+            return {q:"Груз массой "+m+" кг поднят на высоту "+height+" м относительно пола. Какой потенциальной энергией относительно пола он обладает?",h:"Потенциальная энергия в поле тяжести Eп = mgh.",s:"Eп = "+m+"·10·"+height+" = "+energy+" Дж"};
+        }
+        m=rand(1,4); v=rand(3,9); var kinetic=0.5*m*v*v;
+        return {q:"Мяч массой "+m+" кг летит со скоростью "+v+" м/с. Определите его кинетическую энергию.",h:"Кинетическая энергия Eк = mv²/2.",s:"Eк = "+m+"·"+v+"²/2 = "+fmt(kinetic)+" Дж"};
+    }
+
+    if (topName === "Статика") {
+        var force=rand(10,80), arm=rand(1,5), torque=force*arm;
+        if (variant === 0) return {q:"Ключом длиной "+arm+" м действуют перпендикулярно на гайку с силой "+force+" Н. Найдите момент силы относительно оси гайки.",h:"Момент силы при перпендикулярном приложении: M = F·l.",s:"M = "+force+"·"+arm+" = "+torque+" Н·м"};
+        var otherArm=rand(1,5), otherForce=torque/otherArm;
+        if (variant === 1) return {q:"Рычаг находится в равновесии. К одному плечу длиной "+arm+" м приложена сила "+force+" Н. Второе плечо равно "+otherArm+" м. Какую силу нужно приложить ко второму плечу для равновесия?",h:"Правило моментов: F₁·l₁ = F₂·l₂.",s:"F₂ = "+force+"·"+arm+"/"+otherArm+" = "+fmt(otherForce)+" Н"};
+        var mass=rand(2,10), length=rand(2,8), weight=mass*g;
+        return {q:"Однородная горизонтальная балка массой "+mass+" кг удерживается опорой в центре. Чему равен момент силы тяжести балки относительно опоры?",h:"Сила тяжести приложена в центре масс. Она проходит через опору, поэтому плечо силы равно нулю.",s:"M = F·l = "+weight+"·0 = 0 Н·м. Момент силы тяжести относительно центральной опоры равен нулю."};
+    }
+
+    if (topName === "Механика жидкостей и газов") {
+        if (variant === 0) {
+            rho=choice([800,1000,1200,13600]); var depth=rand(2,10); p=rho*g*depth;
+            return {q:"Найдите гидростатическое давление на глубине "+depth+" м в жидкости плотностью "+rho+" кг/м³. Атмосферное давление не учитывать.",h:"Гидростатическое давление p = ρgh.",s:"p = "+rho+"·10·"+depth+" = "+p+" Па"};
+        }
+        if (variant === 1) {
+            var volume=choice([0.001,0.002,0.003,0.005]); rho=1000; var buoy=rho*g*volume;
+            return {q:"Тело объёмом "+fmt(volume)+" м³ полностью погружено в воду. Определите выталкивающую силу. Плотность воды 1000 кг/м³.",h:"Закон Архимеда: FА = ρж·g·Vпогр.",s:"FА = 1000·10·"+fmt(volume)+" = "+fmt(buoy)+" Н"};
+        }
+        if (variant === 2) {
+            var area=rand(2,10), pressure=rand(100,500), areaM=area/10000, forcePress=pressure*areaM;
+            return {q:"На поршень площадью "+area+" см² действует давление "+pressure+" кПа. Найдите силу, действующую на поршень.",h:"F = pS. Переведите давление в Па, площадь — в м².",s:"S = "+area+"·10⁻⁴ м²; F = "+(pressure*1000)+"·"+areaM+" = "+fmt(forcePress)+" Н"};
+        }
+        var a1=rand(2,6), v1=rand(2,8), a2=rand(2,8), v2=a1*v1/a2;
+        return {q:"В горизонтальной трубе идеальной жидкости площадь широкого участка равна "+a1+" см², а скорость жидкости в нём — "+v1+" м/с. Площадь узкого участка равна "+a2+" см². Найдите скорость жидкости в узком участке.",h:"Уравнение неразрывности потока: S₁v₁ = S₂v₂.",s:"v₂ = S₁v₁/S₂ = "+a1+"·"+v1+"/"+a2+" = "+fmt(v2)+" м/с"};
+    }
+
+    if (topName === "Механические колебания и волны") {
+        if (variant === 0) {
+            var massPend=rand(1,5), spring=rand(50,200), period=2*pi*Math.sqrt(massPend/spring);
+            return {q:"Груз массой "+massPend+" кг прикреплён к пружине жёсткостью "+spring+" Н/м. Найдите период его собственных колебаний.",h:"Период пружинного маятника T = 2π√(m/k).",s:"T = 2π√("+massPend+"/"+spring+") ≈ "+fmt(period)+" с"};
+        }
+        if (variant === 1) {
+            var freq=rand(2,10), periodWave=1/freq;
+            return {q:"Маятник совершает "+freq+" полных колебаний за одну секунду. Определите период колебаний.",h:"Период и частота взаимно обратны: T = 1/ν.",s:"T = 1/"+freq+" = "+fmt(periodWave)+" с"};
+        }
+        if (variant === 2) {
+            var waveFreq=rand(2,12), waveV=rand(10,40), waveL=waveV/waveFreq;
+            return {q:"Звуковая волна распространяется со скоростью "+waveV+" м/с. Частота колебаний источника равна "+waveFreq+" Гц. Найдите длину волны.",h:"Связь скорости, длины волны и частоты: λ = v/ν.",s:"λ = "+waveV+"/"+waveFreq+" = "+fmt(waveL)+" м"};
+        }
+        var pendL=choice([0.25,0.36,0.64,1]), pendT=2*pi*Math.sqrt(pendL/g);
+        return {q:"Математический маятник имеет длину нити "+pendL+" м. Определите период малых колебаний. Принять g = 10 м/с².",h:"Для математического маятника T = 2π√(l/g).",s:"T = 2π√("+pendL+"/10) ≈ "+fmt(pendT)+" с"};
+    }
+
+    if (topName === "Основы МКТ") {
+        if (variant === 0) {
+            var tempC=rand(10,80), tempK=tempC+273;
+            return {q:"Температура воздуха в комнате равна "+tempC+" °C. Выразите эту температуру в кельвинах.",h:"T(K) = t(°C) + 273.",s:"T = "+tempC+" + 273 = "+tempK+" K"};
+        }
+        if (variant === 1) {
+            var pGas=rand(100,300), vol=choice([0.01,0.02,0.03]), nMol=rand(1,3), tempGas=pGas*1000*vol/(nMol*8.31);
+            return {q:"В сосуде объёмом "+vol+" м³ находится "+nMol+" моль идеального газа при давлении "+pGas+" кПа. Найдите абсолютную температуру газа. R = 8,31 Дж/(моль·К).",h:"Уравнение Менделеева — Клапейрона: pV = νRT.",s:"T = pV/(νR) = "+(pGas*1000)+"·"+vol+"/("+nMol+"·8,31) ≈ "+fmt(tempGas)+" K"};
+        }
+        var vRms=rand(300,600), molMass=0.029, tempM=molMass*vRms*vRms/(3*8.31);
+        return {q:"Среднеквадратичная скорость молекул газа равна "+vRms+" м/с. Молярная масса газа составляет 0,029 кг/моль. Оцените температуру газа по формуле МКТ. R = 8,31 Дж/(моль·К).",h:"Из соотношения vкв = √(3RT/M) выразите температуру: T = Mv²/(3R).",s:"T = 0,029·"+vRms+"²/(3·8,31) ≈ "+fmt(tempM)+" K"};
+    }
+
+    if (topName === "Термодинамика") {
+        if (variant === 0) {
+            var heatMass=rand(1,4), deltaT=rand(10,40), heat=heatMass*4200*deltaT;
+            return {q:"Какое количество теплоты необходимо сообщить "+heatMass+" кг воды, чтобы нагреть её на "+deltaT+" °C? Удельная теплоёмкость воды 4200 Дж/(кг·°C).",h:"Q = cmΔt.",s:"Q = 4200·"+heatMass+"·"+deltaT+" = "+heat+" Дж"};
+        }
+        if (variant === 1) {
+            var workP=rand(100,500), workV=choice([0.02,0.04,0.06]), workGas=workP*1000*workV;
+            return {q:"Газ расширяется при постоянном давлении "+workP+" кПа, увеличивая объём на "+workV+" м³. Найдите работу газа.",h:"При изобарном процессе A = p·ΔV.",s:"A = "+(workP*1000)+"·"+workV+" = "+workGas+" Дж"};
+        }
+        var qIn=rand(800,2000), qOut=rand(200,600), efficiency=(qIn-qOut)/qIn*100;
+        return {q:"Тепловая машина получает от нагревателя "+qIn+" Дж теплоты и отдаёт холодильнику "+qOut+" Дж. Определите КПД машины.",h:"η = (Q₁ − Q₂)/Q₁ · 100%.",s:"η = ("+qIn+" − "+qOut+")/"+qIn+"·100% ≈ "+fmt(efficiency)+"%"};
+    }
+
+    if (topName === "Свойства паров, жидкостей и твёрдых тел") {
+        if (variant === 0) {
+            var vapor=rand(5,15), saturated=rand(15,30), humidity=vapor/saturated*100;
+            return {q:"Парциальное давление водяного пара в воздухе равно "+vapor+" гПа, а давление насыщенного пара при этой температуре — "+saturated+" гПа. Найдите относительную влажность воздуха.",h:"φ = p/pнас · 100%.",s:"φ = "+vapor+"/"+saturated+"·100% ≈ "+fmt(humidity)+"%"};
+        }
+        if (variant === 1) {
+            var meltMass=rand(1,5), meltHeat=meltMass*3.4e5;
+            return {q:"Какое количество теплоты необходимо для плавления "+meltMass+" кг льда при температуре плавления? Удельная теплота плавления льда 3,4·10⁵ Дж/кг.",h:"При плавлении без изменения температуры Q = λm.",s:"Q = 3,4·10⁵·"+meltMass+" = "+meltHeat.toExponential(2)+" Дж"};
+        }
+        var cap=choice([0.02,0.03,0.04]), surface=0.07, surfEnergy=surface*cap;
+        return {q:"Коэффициент поверхностного натяжения жидкости равен 0,07 Н/м. Найдите работу, необходимую для увеличения площади свободной поверхности на "+cap+" м².",h:"Работа при увеличении одной свободной поверхности: A = σ·ΔS.",s:"A = 0,07·"+cap+" = "+fmt(surfEnergy)+" Дж"};
+    }
+
+    if (topName === "Электростатика") {
+        if (variant === 0) {
+            var q1=choice([2,3,4])*1e-6, q2=choice([2,3,5])*1e-6, r=choice([0.1,0.2,0.3]), coul=9e9*q1*q2/(r*r);
+            return {q:"Два точечных заряда "+(q1*1e6)+" мкКл и "+(q2*1e6)+" мкКл находятся на расстоянии "+r+" м. Найдите модуль силы их взаимодействия. k = 9·10⁹ Н·м²/Кл².",h:"Закон Кулона: F = k|q₁q₂|/r². Заряды переведите в кулоны.",s:"F = 9·10⁹·"+q1.toExponential(1)+"·"+q2.toExponential(1)+"/"+r+"² ≈ "+fmt(coul)+" Н"};
+        }
+        if (variant === 1) {
+            var charge=choice([2,4,5])*1e-6, field=rand(1000,5000), forceE=charge*field;
+            return {q:"На заряд "+(charge*1e6)+" мкКл в электрическом поле напряжённостью "+field+" Н/Кл действует сила. Определите её модуль.",h:"На заряд в электрическом поле действует сила F = |q|E.",s:"F = "+charge.toExponential(1)+"·"+field+" = "+fmt(forceE)+" Н"};
+        }
+        var voltage=rand(12,48), chargeC=choice([2,3,5])*1e-3, energyE=voltage*chargeC;
+        return {q:"Точечный заряд "+(chargeC*1000)+" мКл перемещают между точками с разностью потенциалов "+voltage+" В. Какую работу совершает электрическое поле по модулю?",h:"Работа электрического поля A = qU.",s:"A = "+chargeC+"·"+voltage+" = "+fmt(energyE)+" Дж"};
+    }
+
+    if (topName === "Постоянный электрический ток") {
+        if (variant === 0) {
+            voltage=rand(6,24); R=choice([2,3,4,6,8]); I=voltage/R;
+            return {q:"К резистору сопротивлением "+R+" Ом приложено напряжение "+voltage+" В. Найдите силу тока через резистор.",h:"Закон Ома для участка цепи: I = U/R.",s:"I = "+voltage+"/"+R+" = "+fmt(I)+" А"};
+        }
+        if (variant === 1) {
+            I=choice([2,3,4]); t=rand(10,60); Q=I*t;
+            return {q:"Через проводник в течение "+t+" с протекает постоянный ток силой "+I+" А. Какой электрический заряд проходит через поперечное сечение проводника?",h:"Сила тока I = q/t, следовательно q = It.",s:"q = "+I+"·"+t+" = "+Q+" Кл"};
+        }
+        voltage=rand(10,30); I=rand(1,5); var power=voltage*I;
+        return {q:"Электроприбор работает при напряжении "+voltage+" В и потребляет ток "+I+" А. Определите электрическую мощность прибора.",h:"Мощность электрического тока P = UI.",s:"P = "+voltage+"·"+I+" = "+power+" Вт"};
+    }
+
+    if (topName === "Магнитное поле") {
+        var current=rand(2,8), length=choice([0.2,0.3,0.5]), induction=choice([0.1,0.2,0.4]), amp=current*length*induction;
+        if (variant === 0) return {q:"Прямой проводник длиной "+length+" м находится перпендикулярно линиям магнитной индукции поля с B = "+induction+" Тл. Сила тока в проводнике "+current+" А. Найдите силу Ампера.",h:"При перпендикулярном расположении FА = BIl.",s:"FА = "+induction+"·"+current+"·"+length+" = "+fmt(amp)+" Н"};
+        var velocity=rand(2,10), qpart=choice([1,2,3])*1e-6, lorentz=qpart*velocity*induction;
+        return {q:"Заряженная частица с зарядом "+(qpart*1e6)+" мкКл движется перпендикулярно магнитному полю с индукцией "+induction+" Тл со скоростью "+velocity+" м/с. Найдите модуль силы Лоренца.",h:"Для движения перпендикулярно полю Fл = |q|vB.",s:"Fл = "+qpart.toExponential(1)+"·"+velocity+"·"+induction+" = "+lorentz.toExponential(3)+" Н"};
+    }
+
+    if (topName === "Электромагнитная индукция") {
+        var changePhi=choice([0.02,0.04,0.06]), changeTime=choice([0.1,0.2,0.3]), emf=changePhi/changeTime;
+        if (variant === 0) return {q:"Магнитный поток через контур равномерно изменился на "+changePhi+" Вб за "+changeTime+" с. Найдите модуль средней ЭДС индукции.",h:"Закон Фарадея для одного витка: |ε| = |ΔФ|/Δt.",s:"|ε| = "+changePhi+"/"+changeTime+" = "+fmt(emf)+" В"};
+        var turns=rand(50,200), flux=0.01, emfN=turns*flux/changeTime;
+        return {q:"Катушка содержит "+turns+" витков. Магнитный поток через каждый виток изменился на 0,01 Вб за "+changeTime+" с. Найдите модуль средней ЭДС индукции.",h:"Для катушки из N витков: |ε| = N·|ΔФ|/Δt.",s:"|ε| = "+turns+"·0,01/"+changeTime+" = "+fmt(emfN)+" В"};
+    }
+
+    if (topName === "Электромагнитные колебания и волны") {
+        var induct=choice([0.01,0.02,0.04]), capacit=choice([1,2,4])*1e-6, lc=2*pi*Math.sqrt(induct*capacit);
+        if (variant === 0) return {q:"Колебательный контур состоит из катушки индуктивностью "+induct+" Гн и конденсатора ёмкостью "+(capacit*1e6)+" мкФ. Найдите период собственных электромагнитных колебаний.",h:"Формула Томсона: T = 2π√(LC).",s:"T = 2π√("+induct+"·"+capacit.toExponential(1)+") ≈ "+lc.toExponential(3)+" с"};
+        var lightFreq=choice([1,2,3])*1e6, lightWave=3e8/lightFreq;
+        return {q:"Радиопередатчик излучает электромагнитные волны частотой "+lightFreq.toExponential(0)+" Гц. Найдите длину волны. Скорость распространения электромагнитных волн c = 3·10⁸ м/с.",h:"λ = c/ν.",s:"λ = 3·10⁸/"+lightFreq.toExponential(0)+" = "+fmt(lightWave)+" м"};
+    }
+
+    if (topName === "Геометрическая оптика") {
+        if (variant === 0) {
+            var focal=choice([10,15,20,30]), obj=2*focal, imageDist=1/(1/focal-1/obj);
+            return {q:"Предмет расположен на расстоянии "+obj+" см от собирающей линзы с фокусным расстоянием "+focal+" см. На каком расстоянии от линзы получится изображение?",h:"Формула тонкой линзы: 1/F = 1/d + 1/f. Выразите расстояние до изображения.",s:"1/f = 1/"+focal+" − 1/"+obj+"; f = "+fmt(imageDist)+" см"};
+        }
+        if (variant === 1) {
+            var angleInc=choice([30,45,60]), angleRefl=angleInc;
+            return {q:"Луч света падает на плоское зеркало под углом "+angleInc+"° к нормали. Под каким углом к нормали отразится луч?",h:"Закон отражения: угол отражения равен углу падения.",s:"Угол отражения равен "+angleRefl+"°."};
+        }
+        var fLens=choice([5,10,20]), invF=100/fLens;
+        return {q:"Оптическая сила собирающей линзы равна "+fmt(invF)+" дптр. Найдите её фокусное расстояние.",h:"Оптическая сила D = 1/F, где F выражено в метрах.",s:"F = 1/"+fmt(invF)+" = "+fmt(fLens/100)+" м = "+fLens+" см"};
+    }
+
+    if (topName === "Волновая оптика") {
+        var slit=choice([2,4,5])*1e-6, wavelength=choice([4,5,6])*1e-7, diffraction=wavelength/slit;
+        if (variant === 0) return {q:"На дифракционную решётку с периодом "+(slit*1e6)+" мкм нормально падает свет длиной волны "+(wavelength*1e9)+" нм. Найдите синус угла для максимума первого порядка.",h:"Для максимума: d·sin(φ) = kλ. При k = 1: sin(φ) = λ/d.",s:"sin(φ) = "+wavelength.toExponential(1)+"/"+slit.toExponential(1)+" = "+fmt(diffraction)};
+        var wavelengthNm=choice([400,500,600]), freqLight=3e8/(wavelengthNm*1e-9);
+        return {q:"Длина волны монохроматического света равна "+wavelengthNm+" нм. Найдите частоту света. Скорость света c = 3·10⁸ м/с.",h:"Связь частоты и длины волны: ν = c/λ.",s:"ν = 3·10⁸/("+wavelengthNm+"·10⁻⁹) ≈ "+freqLight.toExponential(3)+" Гц"};
+    }
+
+    if (topName === "Специальная теория относительности (СТО)") {
+        var speed=choice([0.6,0.8]), gamma=1/Math.sqrt(1-speed*speed), proper=rand(2,10);
+        if (variant === 0) return {q:"Космический корабль движется относительно Земли со скоростью "+speed+"c. Собственное время полёта по часам на корабле равно "+proper+" лет. Сколько времени пройдёт по часам земного наблюдателя?",h:"Замедление времени: t = γt₀, где γ = 1/√(1 − v²/c²).",s:"γ = 1/√(1 − "+speed+"²) ≈ "+fmt(gamma)+"; t = "+fmt(gamma)+"·"+proper+" ≈ "+fmt(gamma*proper)+" лет"};
+        var length0=rand(10,50), lengthRel=length0/gamma;
+        return {q:"Собственная длина космического корабля равна "+length0+" м. Корабль движется относительно наблюдателя со скоростью "+speed+"c. Какую длину измерит наблюдатель?",h:"Релятивистское сокращение длины: L = L₀/γ.",s:"γ ≈ "+fmt(gamma)+"; L = "+length0+"/"+fmt(gamma)+" ≈ "+fmt(lengthRel)+" м"};
+    }
+
+    if (topName === "Квантовая оптика и физика атома") {
+        if (variant === 0) {
+            var freqPhoton=choice([5,6,8])*1e14, photonEnergy=6.63e-34*freqPhoton;
+            return {q:"Частота фотона равна "+freqPhoton.toExponential(0)+" Гц. Найдите энергию фотона. Постоянная Планка h = 6,63·10⁻³⁴ Дж·с.",h:"Энергия фотона E = hν.",s:"E = 6,63·10⁻³⁴·"+freqPhoton.toExponential(0)+" ≈ "+photonEnergy.toExponential(3)+" Дж"};
+        }
+        if (variant === 1) {
+            var lambdaNm=choice([400,500,600]), energyPhoto=6.63e-34*3e8/(lambdaNm*1e-9);
+            return {q:"Фотон имеет длину волны "+lambdaNm+" нм. Определите энергию этого фотона. h = 6,63·10⁻³⁴ Дж·с, c = 3·10⁸ м/с.",h:"Используйте E = hc/λ. Длину волны переведите в метры.",s:"E = 6,63·10⁻³⁴·3·10⁸/("+lambdaNm+"·10⁻⁹) ≈ "+energyPhoto.toExponential(3)+" Дж"};
+        }
+        var workOut=choice([2,3,4])*1e-19, photonIn=choice([6,7,8])*1e-19, maxK=Math.max(0,photonIn-workOut);
+        return {q:"Энергия падающего фотона равна "+photonIn.toExponential(1)+" Дж, работа выхода электрона из металла — "+workOut.toExponential(1)+" Дж. Найдите максимальную кинетическую энергию фотоэлектрона.",h:"Уравнение Эйнштейна для фотоэффекта: Eф = Aвых + Eк.",s:"Eк = "+photonIn.toExponential(1)+" − "+workOut.toExponential(1)+" = "+maxK.toExponential(1)+" Дж"};
+    }
+
+    if (topName === "Физика атомного ядра") {
+        if (variant === 0) {
+            var half=choice([2,4,6]), initial=rand(80,160), remaining=initial/Math.pow(2,half/2);
+            return {q:"Радиоактивный препарат содержал "+initial+" мг вещества. Период полураспада равен 2 суткам. Какая масса вещества останется через "+half+" суток?",h:"Число периодов n = t/T. Остаток массы m = m₀/2ⁿ.",s:"n = "+half+"/2 = "+(half/2)+"; m = "+initial+"/2^"+(half/2)+" = "+fmt(remaining)+" мг"};
+        }
+        if (variant === 1) {
+            var massDefect=choice([1,2,3])*1e-29, bind=massDefect*9e16;
+            return {q:"Дефект массы ядра составляет "+massDefect.toExponential(1)+" кг. Найдите энергию связи ядра. Скорость света c = 3·10⁸ м/с.",h:"Энергия связи E = Δmc².",s:"E = "+massDefect.toExponential(1)+"·(3·10⁸)² = "+bind.toExponential(2)+" Дж"};
+        }
+        var protons=rand(2,8), neutrons=rand(2,10);
+        return {q:"Ядро атома содержит "+protons+" протонов и "+neutrons+" нейтронов. Определите зарядовое число Z и массовое число A этого ядра.",h:"Зарядовое число равно числу протонов: Z = p. Массовое число A = p + n.",s:"Z = "+protons+"; A = "+protons+" + "+neutrons+" = "+(protons+neutrons)};
+    }
+
+    if (topName === "Астрофизика") {
+        if (variant === 0) {
+            var distanceAU=rand(2,8), timeYears=Math.sqrt(distanceAU*distanceAU*distanceAU);
+            return {q:"Планета обращается вокруг звезды по почти круговой орбите радиусом "+distanceAU+" а.е. Считая массу звезды равной массе Солнца, оцените период обращения планеты в земных годах.",h:"Для планет Солнечной системы в этих единицах: T² = a³.",s:"T = √("+distanceAU+"³) ≈ "+fmt(timeYears)+" земных лет"};
+        }
+        var starTemp=choice([3000,4000,6000,8000]), peak=2.9e-3/starTemp;
+        return {q:"Температура поверхности звезды равна "+starTemp+" К. Оцените длину волны, на которую приходится максимум её излучения. Постоянная Вина b = 2,9·10⁻³ м·К.",h:"Закон смещения Вина: λmax = b/T.",s:"λmax = 2,9·10⁻³/"+starTemp+" ≈ "+peak.toExponential(3)+" м"};
+    }
+
+    if (topName === "Физический эксперимент") {
+        if (variant === 0) {
+            var measured=choice([9.8,10.0,10.2,10.4]), trueVal=10, absErr=Math.abs(measured-trueVal), relErr=absErr/trueVal*100;
+            return {q:"При измерении ускорения свободного падения получено значение "+fmt(measured)+" м/с². Табличное значение принять равным 10 м/с². Найдите абсолютную и относительную погрешности измерения.",h:"Абсолютная погрешность Δx = |xизм − xтабл|. Относительная δ = Δx/xтабл·100%.",s:"Δg = |"+fmt(measured)+" − 10| = "+fmt(absErr)+" м/с²; δ = "+fmt(absErr)+"/10·100% = "+fmt(relErr)+"%"};
+        }
+        var divisions=rand(20,100), scale=choice([0.1,0.2,0.5]), measuredValue=divisions*scale;
+        return {q:"Шкала измерительного прибора имеет цену деления "+scale+" единиц. Стрелка остановилась на "+divisions+"-м делении от нуля. Каково показание прибора?",h:"Показание равно произведению числа делений на цену одного деления.",s:"x = "+divisions+"·"+scale+" = "+fmt(measuredValue)+" единиц"};
+    }
+
+    // Запасной вариант нужен только для новых тем, добавленных в каталог в будущем.
+    var x = rand(2,20), y = rand(2,15);
+    return {q:"Для темы «"+sub+"» заданы величины "+x+" и "+y+". Определите, какая физическая зависимость связывает эти величины, и найдите результат по соответствующей формуле.",h:"Определите физический закон, относящийся к выбранной подтеме, запишите формулу и выразите искомую величину.",s:"Для этой новой подтемы требуется добавить отдельный шаблон с физическим законом и единицами измерения."};
+}
+
+function buildAlternateScenarioTask(topName, sub, idx) {
+    var q, h, sol, n = idx;
+    if (topName === "Законы сохранения") {
+        var m=rand(1,4), M=rand(2,6), v=rand(3,8), u=rand(2,5), vf=(m*v-M*u)/(m+M), e0=(m*v*v+M*u*u)/2, e1=(m+M)*vf*vf/2;
+        q="Два конькобежца движутся навстречу друг другу по гладкому льду. Масса первого — "+m+" кг, его скорость — "+v+" м/с; масса второго — "+M+" кг, скорость — "+u+" м/с. После столкновения они удерживаются друг за друга. Направление движения первого конькобежца считать положительным.\nа) Найдите суммарный импульс системы до столкновения.\nб) Определите скорость конькобежцев после сцепления и укажите направление.\nв) Рассчитайте потерю кинетической энергии при столкновении.";
+        h="Выберите положительное направление по движению первого. Импульс второго отрицателен. Используйте закон сохранения импульса, затем сравните кинетические энергии.";
+        sol="а) p = "+m+"·"+v+" − "+M+"·"+u+" = "+fmt(m*v-M*u)+" кг·м/с\nб) V = p/(m+M) = "+fmt(vf)+" м/с; знак показывает направление\nв) ΔE = Eдо − Eпосле = "+fmt(e0)+" − "+fmt(e1)+" = "+fmt(e0-e1)+" Дж";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Статика") {
+        var load=rand(100,300), arm=choice([0.2,0.3,0.4]), effortArm=choice([0.8,1,1.2]), effort=load*arm/effortArm, mass=load/10;
+        q="Рабочий поднимает груз массой "+fmt(mass)+" кг с помощью невесомого рычага. Груз закреплён на плече "+arm+" м от точки опоры, а рабочий нажимает на другое плечо длиной "+effortArm+" м перпендикулярно рычагу. Принять g = 10 м/с².\nа) Чему равен момент силы тяжести груза относительно опоры?\nб) С какой силой должен нажимать рабочий, чтобы рычаг находился в равновесии?\nв) Какую работу совершит эта сила, если точка её приложения переместится на 5 см по направлению силы?";
+        h="Вес груза P = mg, момент M = Pl. Из равновесия моментов найдите силу. Работа A = Fs.";
+        sol="а) P = "+mass+"·10 = "+load+" Н; M = "+load+"·"+arm+" = "+fmt(load*arm)+" Н·м\nб) F = M/"+effortArm+" = "+fmt(effort)+" Н\nв) A = "+fmt(effort)+"·0,05 = "+fmt(effort*0.05)+" Дж";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Механика жидкостей и газов") {
+        var rho=choice([800,900,1000]), hgt=rand(3,7), r=choice([0.1,0.15,0.2]), ar=pi*r*r, p=rho*10*hgt, F=p*ar;
+        q="В боковой стенке большого резервуара с маслом на глубине "+hgt+" м под уровнем жидкости расположено круглое смотровое окно радиусом "+r+" м. Плотность масла "+rho+" кг/м³.\nа) Найдите гидростатическое давление на уровне окна.\nб) Рассчитайте площадь окна и силу давления жидкости на него.\nв) Во сколько раз сила давления увеличится, если окно установить на глубине в 2 раза больше? Атмосферное давление не учитывать.";
+        h="Используйте p = ρgh, S = πr², F = pS. При удвоении глубины гидростатическое давление и сила удваиваются.";
+        sol="а) p = "+rho+"·10·"+hgt+" = "+p+" Па\nб) S = π·"+r+"² = "+fmt(ar)+" м²; F = pS = "+fmt(F)+" Н\nв) F₂/F₁ = 2, новая сила F₂ = "+fmt(2*F)+" Н";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Основы МКТ") {
+        var vol=choice([0.02,0.03,0.04]), temp=choice([300,400,500]), amount=choice([1,2,3]), R=8.31, pressure=amount*R*temp/vol, temp2=temp*1.5, p2=pressure*1.5;
+        q="В герметичном баллоне объёмом "+vol+" м³ находится "+amount+" моль идеального газа при температуре "+temp+" К. Газ нагревают, не меняя объём, до температуры "+fmt(temp2)+" К.\nа) Найдите первоначальное давление газа.\nб) Определите давление после нагревания.\nв) На сколько процентов увеличилась средняя кинетическая энергия поступательного движения молекул? R = 8,31 Дж/(моль·К).";
+        h="Уравнение состояния pV = νRT. При постоянном объёме p пропорционально T. Средняя кинетическая энергия молекулы пропорциональна абсолютной температуре.";
+        sol="а) p = νRT/V = "+amount+"·8,31·"+temp+"/"+vol+" = "+fmt(pressure)+" Па\nб) p₂ = p₁·T₂/T₁ = "+fmt(pressure)+"·1,5 = "+fmt(p2)+" Па\nв) Энергия возрастает в 1,5 раза, то есть на 50%";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Термодинамика") {
+        var nMol=choice([1,2,3]), cv=choice([12,20]), dT=rand(30,80), dU=nMol*cv*dT, work=rand(100,300), heat=dU+work;
+        q="Газ в цилиндре с подвижным поршнем нагрели. Внутренняя энергия газа увеличилась на величину, соответствующую "+nMol+" молям газа, молярной теплоёмкости при данном процессе "+cv+" Дж/(моль·К) и повышению температуры на "+dT+" К. При расширении газ совершил работу "+work+" Дж.\nа) На сколько изменилась внутренняя энергия газа?\nб) Какое количество теплоты было передано газу?\nв) Как изменилось бы необходимое количество теплоты, если бы газ совершил работу вдвое большую при том же изменении внутренней энергии?";
+        h="Первый закон термодинамики: Q = ΔU + A, где A — работа, совершённая газом. Изменение внутренней энергии ΔU = νCΔT.";
+        sol="а) ΔU = νCΔT = "+nMol+"·"+cv+"·"+dT+" = "+dU+" Дж\nб) Q = ΔU + A = "+dU+" + "+work+" = "+(dU+work)+" Дж\nв) Q₂ = "+dU+" + "+(2*work)+" = "+(dU+2*work)+" Дж; количество теплоты увеличится на "+work+" Дж";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Постоянный электрический ток") {
+        var U=choice([12,18,24]), R1=choice([3,4,6]), R2=choice([6,8,12]), req=R1*R2/(R1+R2), I=U/req, power=U*I;
+        q="Два резистора сопротивлениями "+R1+" Ом и "+R2+" Ом соединены параллельно и подключены к источнику напряжением "+U+" В.\nа) Найдите общее сопротивление участка цепи.\nб) Определите общий ток, потребляемый участком.\nв) Рассчитайте общую мощность тока и сравните её с мощностью, которая выделялась бы на резисторах при последовательном соединении с тем же источником.";
+        var seq=U*U/(R1+R2);
+        h="При параллельном соединении 1/R = 1/R₁ + 1/R₂. Затем I = U/R, P = UI. Для последовательного соединения Rпос = R₁ + R₂.";
+        sol="а) Rобщ = R₁R₂/(R₁+R₂) = "+R1+"·"+R2+"/("+R1+"+"+R2+") = "+fmt(req)+" Ом\nб) I = U/Rобщ = "+U+"/"+fmt(req)+" = "+fmt(I)+" А\nв) Pпар = UI = "+fmt(power)+" Вт; Pпос = U²/(R₁+R₂) = "+fmt(seq)+" Вт";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Электростатика") {
+        var C=choice([2,4,5])*1e-6, Uc=choice([100,200,300]), Q=C*Uc, E=C*Uc*Uc/2, d=choice([0.01,0.02,0.03]), field=Uc/d;
+        q="Плоский воздушный конденсатор ёмкостью "+(C*1e6)+" мкФ зарядили до напряжения "+Uc+" В. Расстояние между его пластинами равно "+d+" м.\nа) Какой заряд накоплен на каждой обкладке?\nб) Какова энергия электрического поля конденсатора?\nв) Найдите напряжённость поля между пластинами, считая его однородным.";
+        h="Используйте Q = CU, W = CU²/2 и E = U/d.";
+        sol="а) Q = CU = "+(C*1e6)+"·10⁻⁶·"+Uc+" = "+Q.toExponential(3)+" Кл\nб) W = CU²/2 = "+E.toExponential(3)+" Дж\nв) E = U/d = "+Uc+"/"+d+" = "+fmt(field)+" В/м";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Магнитное поле") {
+        var N=choice([500,800,1000]), cur=choice([1,2,3]), radius=choice([0.05,0.1,0.15]), B=4*pi*1e-7*N*cur/(2*radius), F= B*cur*0.2;
+        q="Круговая катушка радиусом "+radius+" м содержит "+N+" витков. По ней течёт ток "+cur+" А.\nа) Найдите магнитную индукцию в центре катушки.\nб) Во сколько раз изменится индукция, если ток увеличить втрое, не меняя геометрию катушки?\nв) Какую силу будет испытывать прямой проводник длиной 0,2 м с током "+cur+" А, помещённый перпендикулярно этому полю?";
+        h="Для многовитковой катушки B = μ₀NI/(2R). При неизменной геометрии B пропорциональна I. Сила Ампера F = BIl.";
+        sol="а) B = 4π·10⁻⁷·"+N+"·"+cur+"/(2·"+radius+") = "+B.toExponential(3)+" Тл\nб) Индукция увеличится в 3 раза: B₂ = "+(3*B).toExponential(3)+" Тл\nв) F = BIl = "+B.toExponential(3)+"·"+cur+"·0,2 = "+F.toExponential(3)+" Н";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Электромагнитная индукция") {
+        var turns=choice([100,150,200]), area=choice([0.01,0.02,0.03]), deltaB=choice([0.2,0.3,0.4]), dt=choice([0.1,0.2,0.4]), emf=turns*area*deltaB/dt;
+        q="Плоская катушка из "+turns+" витков площадью каждого витка "+area+" м² расположена перпендикулярно линиям магнитного поля. За "+dt+" с магнитная индукция равномерно возрастает от нуля до "+deltaB+" Тл.\nа) Найдите изменение магнитного потока через один виток.\nб) Определите модуль средней ЭДС индукции в катушке.\nв) Какой ток возникнет в катушке, если её полное сопротивление равно 5 Ом?";
+        h="Поток Φ = BS при перпендикулярном поле. Закон Фарадея |ε| = N|ΔΦ|/Δt, закон Ома I = ε/R.";
+        sol="а) ΔΦ = SΔB = "+area+"·"+deltaB+" = "+fmt(area*deltaB)+" Вб\nб) ε = NΔΦ/Δt = "+turns+"·"+fmt(area*deltaB)+"/"+dt+" = "+fmt(emf)+" В\nв) I = ε/R = "+fmt(emf)+"/5 = "+fmt(emf/5)+" А";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Геометрическая оптика") {
+        var F=choice([12,15,20]), d=choice([30,40,60]), f=F*d/(d-F), magn=f/d, ho=choice([2,3,5]);
+        q="Фотограф использует собирающую линзу с фокусным расстоянием "+F+" см. Объект высотой "+ho+" см находится на расстоянии "+d+" см от линзы.\nа) На каком расстоянии от линзы получится резкое изображение?\nб) Во сколько раз изображение будет меньше или больше предмета?\nв) Какова высота изображения и каким оно будет — прямым или перевёрнутым?";
+        h="Формула линзы 1/F = 1/d + 1/f. Увеличение по модулю Γ = f/d; действительное изображение собирающей линзы перевёрнуто.";
+        sol="а) f = Fd/(d−F) = "+F+"·"+d+"/("+d+"−"+F+") = "+fmt(f)+" см\nб) Γ = f/d = "+fmt(magn)+"\nв) h′ = Γh = "+fmt(magn)+"·"+ho+" = "+fmt(magn*ho)+" см; изображение перевёрнутое";
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Физика атомного ядра") {
+        var N0=choice([800,1200,1600]), half=choice([3,4,5]), t=half*2, remain=N0/Math.pow(2,half);
+        q="В образце радиоактивного изотопа в начальный момент было "+N0+" нераспавшихся ядер. Период полураспада равен 2 часам.\nа) Сколько ядер останется через "+t+" часов?\nб) Какая доля первоначального количества ядер распадётся за это время?\nв) Сколько ядер распадётся в течение следующего одного периода полураспада?";
+        h="После n периодов остаётся N = N₀/2ⁿ. За следующий период распадается половина того количества, которое было к его началу.";
+        sol="а) n = "+t+"/2 = "+half+"; N = "+N0+"/2^"+half+" = "+remain+" ядер\nб) Доля распавшихся = 1 − 1/2^"+half+" = "+fmt(1-remain/N0)+" (или "+fmt((1-remain/N0)*100)+"%)\nв) За следующий период распадётся N/2 = "+remain+"/2 = "+fmt(remain/2)+" ядер";
+        return {q:q,h:h,s:sol};
+    }
+    return null;
+}
+
+function buildExamStyleTask(topName, sub, idx) {
+    // Чётные номера используют отдельные сюжеты и другой набор искомых величин.
+    if (idx % 2 === 0) { var alternateTask = buildAlternateScenarioTask(topName, sub, idx); if (alternateTask) return alternateTask; }
+    var variant = (idx - 1) % 4;
+    if (topName === "Кинематика" && sub === "Баллистика") variant = 2;
+    if (topName === "Кинематика" && sub === "Движение по окружности") variant = 3;
+    var q, h, sol;
+    if (topName === "Кинематика") {
+        if (variant === 0) {
+            var v0=rand(4,12), acc=rand(1,3), time=rand(4,10);
+            var vf=v0+acc*time, dist=v0*time+acc*time*time/2, avg=dist/time;
+            q="Автомобиль начинает движение со скоростью "+v0+" м/с и на прямом участке дороги движется равноускоренно с ускорением "+acc+" м/с² в течение "+time+" с.\nа) Какой скорости достигнет автомобиль к концу этого времени?\nб) Какой путь он пройдёт за указанный промежуток времени?\nв) Чему равна средняя скорость автомобиля за это время?";
+            h="Используйте уравнения равноускоренного движения: v = v₀ + at; S = v₀t + at²/2; vср = S/t.";
+            sol="а) v = "+v0+" + "+acc+"·"+time+" = "+fmt(vf)+" м/с\nб) S = "+v0+"·"+time+" + "+acc+"·"+time+"²/2 = "+fmt(dist)+" м\nв) vср = "+fmt(dist)+"/"+time+" = "+fmt(avg)+" м/с";
+        } else if (variant === 1) {
+            var speed=rand(15,25), brake=rand(2,5), tstop=speed/brake, stopDist=speed*speed/(2*brake);
+            q="Водитель автомобиля, движущегося со скоростью "+speed+" м/с, начал тормозить. Модуль ускорения при торможении постоянен и равен "+brake+" м/с². Считать дорогу горизонтальной.\nа) За какое время автомобиль остановится?\nб) Какой тормозной путь он пройдёт?\nв) Какова средняя скорость автомобиля за время торможения?";
+            h="При торможении v = v₀ − at. Для пути используйте v² = v₀² − 2aS; средняя скорость при равнозамедленном движении равна (v₀ + v)/2.";
+            sol="а) t = "+speed+"/"+brake+" = "+fmt(tstop)+" с\nб) S = "+speed+"²/(2·"+brake+") = "+fmt(stopDist)+" м\nв) vср = ("+speed+" + 0)/2 = "+fmt(speed/2)+" м/с";
+        } else if (variant === 2) {
+            var angle=choice([30,45,60]), u=rand(12,24), rad=angle*pi/180;
+            var flight=2*u*Math.sin(rad)/g, high=Math.pow(u*Math.sin(rad),2)/(2*g), range=u*u*Math.sin(2*rad)/g;
+            q="Камень бросили с поверхности земли со скоростью "+u+" м/с под углом "+angle+"° к горизонту. Сопротивлением воздуха пренебречь, g = 10 м/с².\nа) Какой максимальной высоты достигнет камень?\nб) Сколько времени он будет находиться в полёте?\nв) На каком расстоянии от места броска камень упадёт на землю?";
+            h="Разложите начальную скорость на составляющие: v₀y = v₀sinα. Используйте формулы H = v₀y²/(2g), t = 2v₀y/g, L = v₀²sin(2α)/g.";
+            sol="а) H = ("+u+"·sin"+angle+"°)²/(2·10) = "+fmt(high)+" м\nб) t = 2·"+u+"·sin"+angle+"°/10 = "+fmt(flight)+" с\nв) L = "+u+"²·sin"+(2*angle)+"°/10 = "+fmt(range)+" м";
+        } else {
+            var radius=rand(2,8), period=choice([4,5,8,10]), circ=2*pi*radius/period, centr=4*pi*pi*radius/(period*period);
+            q="Кабинка аттракциона движется равномерно по окружности радиусом "+radius+" м и совершает один полный оборот за "+period+" с.\nа) Чему равна линейная скорость кабинки?\nб) Чему равно её центростремительное ускорение?\nв) Какой путь проходит кабинка за "+(period*3)+" с?";
+            h="Используйте v = 2πR/T, aц = v²/R и S = vt.";
+            sol="а) v = 2π·"+radius+"/"+period+" = "+fmt(circ)+" м/с\nб) aц = "+fmt(circ)+"²/"+radius+" = "+fmt(centr)+" м/с²\nв) За три периода кабинка проходит три длины окружности: S = 3·2π·"+radius+" = "+fmt(6*pi*radius)+" м";
+        }
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Динамика") {
+        if (sub === "Сила упругости" || variant === 0) {
+            var k=rand(150,450), mass=rand(1,5), elong=mass*g/k, energy=k*elong*elong/2;
+            q="К вертикальной пружине жёсткостью "+k+" Н/м подвесили груз массой "+mass+" кг. После прекращения колебаний груз установился в положении равновесия. Принять g = 10 м/с².\nа) Чему равна сила упругости пружины?\nб) На сколько сантиметров растянулась пружина?\nв) Какова потенциальная энергия деформированной пружины?";
+            h="В равновесии Fупр = mg. По закону Гука Fупр = kx. Энергия пружины E = kx²/2.";
+            sol="а) Fупр = mg = "+mass+"·10 = "+mass*10+" Н\nб) x = mg/k = "+mass*10+"/"+k+" = "+fmt(elong*100)+" см\nв) E = kx²/2 = "+fmt(energy)+" Дж";
+        } else if (variant === 1 || sub === "Сила трения") {
+            var m=rand(4,12), mu=choice([0.15,0.2,0.25]), force=rand(50,100), fr=mu*m*g, a=(force-fr)/m, tm=rand(3,6), path=a*tm*tm/2;
+            q="Ящик массой "+m+" кг тянут по горизонтальному полу постоянной горизонтальной силой "+force+" Н. Коэффициент трения скольжения между ящиком и полом равен "+mu+". Начальная скорость ящика равна нулю. Принять g = 10 м/с².\nа) Чему равна сила трения скольжения?\nб) С каким ускорением движется ящик?\nв) Какой путь он пройдёт за "+tm+" с после начала движения?";
+            h="На горизонтальном участке N = mg; Fтр = μN. По второму закону Ньютона ma = F − Fтр. При старте из покоя S = at²/2.";
+            sol="а) Fтр = μmg = "+mu+"·"+m+"·10 = "+fmt(fr)+" Н\nб) a = ("+force+" − "+fmt(fr)+")/"+m+" = "+fmt(a)+" м/с²\nв) S = "+fmt(a)+"·"+tm+"²/2 = "+fmt(path)+" м";
+        } else if (variant === 2) {
+            var mass2=rand(2,8), ang2=choice([30,37,45]), rad2=ang2*pi/180, len=choice([0.8,1,1.2,1.5]), acc2=g*Math.sin(rad2), time2=Math.sqrt(2*len/acc2), vel2=acc2*time2;
+            q="Небольшой брусок кладут на гладкую наклонную плоскость длиной "+fmt(len*100)+" см с углом наклона "+ang2+"°. Начальная скорость бруска равна нулю. Принять g = 10 м/с².\nа) С каким ускорением будет двигаться брусок?\nб) За какое время брусок соскользнёт с наклонной плоскости?\nв) Какой скорости он достигнет у основания плоскости?";
+            h="Вдоль гладкой плоскости действует составляющая силы тяжести mg·sinα. Поэтому a = g·sinα. Далее используйте S = at²/2 и v = at.";
+            sol="а) a = g·sin"+ang2+"° = "+fmt(acc2)+" м/с²\nб) t = √(2S/a) = √(2·"+fmt(len)+"/"+fmt(acc2)+") = "+fmt(time2)+" с\nв) v = at = "+fmt(acc2)+"·"+fmt(time2)+" = "+fmt(vel2)+" м/с";
+        } else {
+            var mm=rand(3,10), f=rand(40,100), aa=f/mm, tt=rand(2,5), ss=aa*tt*tt/2, work=f*ss;
+            q="На тележку массой "+mm+" кг, движущуюся по гладкой горизонтальной поверхности из состояния покоя, действует постоянная горизонтальная сила "+f+" Н. Сила действует в течение "+tt+" с.\nа) Какое ускорение приобретает тележка?\nб) Какую скорость она наберёт за это время?\nв) Какую работу совершит приложенная сила?";
+            h="По второму закону Ньютона a = F/m. Затем v = at, S = at²/2 и A = FS.";
+            sol="а) a = "+f+"/"+mm+" = "+fmt(aa)+" м/с²\nб) v = "+fmt(aa)+"·"+tt+" = "+fmt(aa*tt)+" м/с\nв) A = "+f+"·"+fmt(ss)+" = "+fmt(work)+" Дж";
+        }
+        return {q:q,h:h,s:sol};
+    }
+    if (topName === "Законы сохранения") {
+        var m1=rand(2,8), m2=rand(2,8), v1=rand(3,12), joined=m1*v1/(m1+m2);
+        var eBefore=m1*v1*v1/2, eAfter=(m1+m2)*joined*joined/2;
+        q="Тележка массой "+m1+" кг движется по горизонтальному рельсу со скоростью "+v1+" м/с и догоняет неподвижную тележку массой "+m2+" кг. После столкновения тележки сцепляются и движутся вместе.\nа) Чему равен импульс первой тележки до столкновения?\nб) С какой скоростью будут двигаться тележки после столкновения?\nв) Сколько механической энергии перейдёт во внутреннюю энергию при столкновении?";
+        h="Примените закон сохранения импульса: m₁v₁ = (m₁ + m₂)u. Изменение кинетической энергии равно разности энергий до и после удара.";
+        sol="а) p = "+m1+"·"+v1+" = "+m1*v1+" кг·м/с\nб) u = "+m1+"·"+v1+"/("+m1+"+"+m2+") = "+fmt(joined)+" м/с\nв) ΔE = "+fmt(eBefore)+" − "+fmt(eAfter)+" = "+fmt(eBefore-eAfter)+" Дж";
+    }
+    if (topName === "Статика") {
+        var f1=rand(20,80), l1=rand(2,5), l2=rand(1,4), f2=f1*l1/l2, mbar=rand(2,8), weight=mbar*g;
+        q="Невесомый рычаг находится в равновесии. К левому плечу длиной "+l1+" м приложена вертикально вниз сила "+f1+" Н. Длина правого плеча равна "+l2+" м.\nа) Чему равен момент силы, приложенной к левому плечу?\nб) Какую силу нужно приложить к правому плечу перпендикулярно рычагу, чтобы сохранить равновесие?\nв) Во сколько раз отличаются плечи рычага?";
+        h="Момент силы M = Fl. Условие равновесия рычага: F₁l₁ = F₂l₂.";
+        sol="а) M₁ = "+f1+"·"+l1+" = "+f1*l1+" Н·м\nб) F₂ = "+f1+"·"+l1+"/"+l2+" = "+fmt(f2)+" Н\nв) l₁/l₂ = "+l1+"/"+l2+" = "+fmt(l1/l2);
+    }
+    if (topName === "Механика жидкостей и газов") {
+        var density=choice([800,900,1000,1200]), depth=rand(2,8), area=choice([0.01,0.02,0.03]), pres=density*g*depth, forceP=pres*area, full=100000+pres;
+        q="На глубине "+depth+" м под свободной поверхностью воды находится плоская крышка площадью "+fmt(area)+" м². Для расчёта принять плотность жидкости "+density+" кг/м³, атмосферное давление 100 кПа и g = 10 м/с².\nа) Чему равно гидростатическое давление на этой глубине?\nб) С какой силой жидкость давит на крышку?\nв) Чему равно абсолютное давление на этой глубине?";
+        h="Используйте pгидр = ρgh, F = pS и pабс = pатм + pгидр.";
+        sol="а) pгидр = "+density+"·10·"+depth+" = "+pres+" Па\nб) F = "+pres+"·"+area+" = "+fmt(forceP)+" Н\nв) pабс = 100000 + "+pres+" = "+full+" Па";
+    }
+    if (topName === "Механические колебания и волны") {
+        var L=choice([0.4,0.6,0.9,1.0]), T=2*pi*Math.sqrt(L/g), freq=1/T, waveV=rand(10,30), waveL=waveV/freq;
+        q="Математический маятник длиной "+fmt(L)+" м совершает малые колебания. Считать g = 10 м/с². Волна, частота которой совпадает с частотой колебаний маятника, распространяется в воде со скоростью "+waveV+" м/с.\nа) Чему равен период колебаний маятника?\nб) Чему равна частота колебаний?\nв) Какова длина соответствующей волны в воде?";
+        h="Для математического маятника T = 2π√(L/g), частота ν = 1/T, длина волны λ = v/ν.";
+        sol="а) T = 2π√("+fmt(L)+"/10) = "+fmt(T)+" с\nб) ν = 1/"+fmt(T)+" = "+fmt(freq)+" Гц\nв) λ = "+waveV+"/"+fmt(freq)+" = "+fmt(waveL)+" м";
+    }
+    if (topName === "Электромагнитные колебания и волны") {
+        var induct=choice([0.01,0.02,0.04]), capacit=choice([1,2,4])*1e-6;
+        var periodLC=2*pi*Math.sqrt(induct*capacit), freqLC=1/periodLC, wavelengthEM=3e8/freqLC;
+        q="Колебательный контур состоит из катушки индуктивностью "+induct+" Гн и конденсатора ёмкостью "+(capacit*1e6)+" мкФ. Потери энергии в контуре отсутствуют. Скорость электромагнитных волн в вакууме c = 3·10⁸ м/с.\nа) Чему равен период собственных электромагнитных колебаний в контуре?\nб) Какова частота этих колебаний?\nв) Какова длина электромагнитной волны, соответствующая этой частоте?";
+        h="Период Томсона T = 2π√(LC), частота ν = 1/T, длина волны λ = c/ν.";
+        sol="а) T = 2π√("+induct+"·"+capacit.toExponential(0)+") = "+periodLC.toExponential(3)+" с\nб) ν = 1/T = "+freqLC.toExponential(3)+" Гц\nв) λ = 3·10⁸/"+freqLC.toExponential(3)+" = "+wavelengthEM.toExponential(3)+" м";
+    }
+    if (topName === "Основы МКТ") {
+        var amount=choice([1,2,3]), temp=choice([280,300,320]), vol=choice([0.01,0.02,0.03]), pressure=amount*8.31*temp/vol;
+        q="В сосуде объёмом "+vol+" м³ находится "+amount+" моль идеального газа при температуре "+temp+" К. Универсальная газовая постоянная R = 8,31 Дж/(моль·К).\nа) Чему равно давление газа?\nб) Во сколько раз изменится давление, если при неизменных объёме и количестве газа температуру увеличить в 2 раза?\nв) Какой станет температура газа, если давление при неизменном объёме уменьшить в 2 раза?";
+        h="Используйте уравнение Менделеева — Клапейрона pV = νRT. При постоянном объёме p/T = const.";
+        sol="а) p = νRT/V = "+amount+"·8,31·"+temp+"/"+vol+" = "+fmt(pressure)+" Па\nб) Давление увеличится в 2 раза\nв) T₂ = T₁/2 = "+temp+"/2 = "+(temp/2)+" К";
+    }
+    if (topName === "Термодинамика") {
+        var gasP=choice([100,150,200])*1000, dV=choice([0.02,0.03,0.04]), workGas=gasP*dV, heat=choice([8,10,12])*1000, deltaU=heat-workGas;
+        q="Газ в цилиндре под поршнем расширяется при постоянном давлении "+(gasP/1000)+" кПа. Объём газа увеличивается на "+dV+" м³. При этом газ получает количество теплоты "+(heat/1000)+" кДж.\nа) Какую работу совершает газ?\nб) Чему равно изменение внутренней энергии газа?\nв) Как изменится внутренняя энергия, если газ отдаст такое же количество теплоты, но работа газа останется прежней?";
+        h="При постоянном давлении A = pΔV. Первое начало термодинамики: Q = ΔU + A.";
+        sol="а) A = "+(gasP/1000)+"000·"+dV+" = "+fmt(workGas)+" Дж\nб) ΔU = Q − A = "+heat+" − "+fmt(workGas)+" = "+fmt(deltaU)+" Дж\nв) При Q = −"+heat+" Дж: ΔU = −"+heat+" − "+fmt(workGas)+" = "+fmt(-heat-workGas)+" Дж";
+    }
+    if (topName === "Свойства паров, жидкостей и твёрдых тел") {
+        var massIce=choice([0.2,0.3,0.5]), specific=3.4e5, melt=massIce*specific, waterHeat=massIce*4200*20;
+        q="Кусок льда массой "+massIce+" кг находится при температуре 0 °C. Лёд полностью расплавили, а полученную воду нагрели до 20 °C. Удельная теплота плавления льда λ = 3,4·10⁵ Дж/кг, удельная теплоёмкость воды c = 4200 Дж/(кг·°C).\nа) Какое количество теплоты необходимо для плавления льда?\nб) Какое количество теплоты требуется для нагревания полученной воды?\nв) Какое общее количество теплоты необходимо для всего процесса?";
+        h="Для плавления Q₁ = λm. Для нагревания Q₂ = cmΔT. Общее количество теплоты Q = Q₁ + Q₂.";
+        sol="а) Q₁ = 3,4·10⁵·"+massIce+" = "+fmt(melt)+" Дж\nб) Q₂ = 4200·"+massIce+"·20 = "+fmt(waterHeat)+" Дж\nв) Q = "+fmt(melt)+" + "+fmt(waterHeat)+" = "+fmt(melt+waterHeat)+" Дж";
+    }
+    if (topName === "Постоянный электрический ток") {
+        var r1=choice([2,4,6]), r2=choice([3,6,9]), volt=choice([12,18,24]), req=r1+r2, current=volt/req, power=volt*current;
+        q="Два резистора сопротивлениями "+r1+" Ом и "+r2+" Ом соединены последовательно и подключены к источнику напряжением "+volt+" В. Сопротивлением проводов пренебречь.\nа) Чему равно общее сопротивление цепи?\nб) Какова сила тока в цепи?\nв) Какую мощность потребляет вся цепь?";
+        h="При последовательном соединении R = R₁ + R₂. По закону Ома I = U/R, мощность P = UI.";
+        sol="а) R = "+r1+" + "+r2+" = "+req+" Ом\nб) I = "+volt+"/"+req+" = "+fmt(current)+" А\nв) P = "+volt+"·"+fmt(current)+" = "+fmt(power)+" Вт";
+    }
+    if (topName === "Электростатика") {
+        var q1=choice([2,3,4])*1e-6, q2=choice([2,4,5])*1e-6, rr=choice([0.2,0.3,0.4]), coul=9e9*q1*q2/(rr*rr), field=coul/q1;
+        q="Два точечных заряда "+(q1*1e6)+" мкКл и "+(q2*1e6)+" мкКл расположены в вакууме на расстоянии "+rr+" м друг от друга. k = 9·10⁹ Н·м²/Кл².\nа) Чему равна сила взаимодействия зарядов?\nб) Как изменится сила, если расстояние увеличить в 2 раза?\nв) Какова напряжённость электрического поля первого заряда в точке расположения второго?";
+        h="Закон Кулона F = k|q₁q₂|/r². Напряжённость точечного заряда E = k|q|/r².";
+        sol="а) F = 9·10⁹·"+q1.toExponential(1)+"·"+q2.toExponential(1)+"/"+rr+"² = "+fmt(coul)+" Н\nб) Сила уменьшится в 4 раза: F₂ = "+fmt(coul/4)+" Н\nв) E = F/q₂ = "+fmt(field)+" Н/Кл";
+    }
+    if (topName === "Магнитное поле") {
+        var cur=choice([2,3,4]), wire=choice([0.2,0.3,0.5]), B=choice([0.1,0.2,0.3]), lenWire=0.4, amper=B*cur*lenWire, charge=choice([2,3,4])*1e-6, speedE=choice([2,3,5])*1e5, lor=B*charge*speedE;
+        q="Прямой проводник длиной "+lenWire+" м расположен перпендикулярно линиям однородного магнитного поля с индукцией "+B+" Тл. По проводнику течёт ток "+cur+" А.\nа) Чему равна сила Ампера, действующая на проводник?\nб) Какой станет сила Ампера, если ток увеличить в 2 раза?\nв) Какова сила Лоренца, действующая на заряд "+(charge*1e6)+" мкКл, движущийся перпендикулярно полю со скоростью "+speedE.toExponential(0)+" м/с?";
+        h="Сила Ампера F = BIl при перпендикулярном положении. Сила Лоренца Fл = |q|vB.";
+        sol="а) FА = "+B+"·"+cur+"·"+lenWire+" = "+fmt(amper)+" Н\nб) FА₂ = 2FА = "+fmt(2*amper)+" Н\nв) Fл = "+B+"·"+charge.toExponential(1)+"·"+speedE.toExponential(0)+" = "+fmt(lor)+" Н";
+    }
+    if (topName === "Электромагнитная индукция") {
+        var flux0=choice([0.02,0.04,0.06]), turns=choice([100,200,300]), dtime=0.1, emf=turns*flux0/dtime;
+        q="Катушка из "+turns+" витков находится в магнитном поле. Магнитный поток через каждый виток равномерно уменьшается от "+flux0+" Вб до нуля за "+dtime+" с.\nа) Чему равно изменение магнитного потока через один виток?\nб) Какова ЭДС индукции по модулю?\nв) Как изменится ЭДС, если такое же изменение потока произойдёт за время в 2 раза меньше?";
+        h="Закон электромагнитной индукции: |ε| = N|ΔΦ|/Δt.";
+        sol="а) |ΔΦ| = "+flux0+" Вб\nб) ε = "+turns+"·"+flux0+"/"+dtime+" = "+fmt(emf)+" В\nв) При уменьшении времени в 2 раза ЭДС увеличится в 2 раза: ε₂ = "+fmt(2*emf)+" В";
+    }
+    if (topName === "Геометрическая оптика") {
+        var foc=choice([10,15,20]), obj=choice([30,40,60]), imageDist=foc*obj/(obj-foc), magn=imageDist/obj;
+        q="Предмет расположен перед собирающей линзой на расстоянии "+obj+" см от неё. Фокусное расстояние линзы равно "+foc+" см.\nа) На каком расстоянии от линзы образуется изображение?\nб) Чему равно линейное увеличение линзы?\nв) Какова высота изображения, если высота предмета равна 4 см?";
+        h="Формула тонкой линзы: 1/F = 1/d + 1/f. Увеличение Γ = f/d.";
+        sol="а) f = Fd/(d−F) = "+foc+"·"+obj+"/("+obj+"−"+foc+") = "+fmt(imageDist)+" см\nб) Γ = "+fmt(imageDist)+"/"+obj+" = "+fmt(magn)+"\nв) h′ = Γh = "+fmt(magn)+"·4 = "+fmt(4*magn)+" см";
+    }
+    if (topName === "Волновая оптика") {
+        var grating=choice([2,4,5])*1e-6, lam=choice([400,500,600])*1e-9, order=1, sine=order*lam/grating;
+        q="На дифракционную решётку с периодом "+(grating*1e6)+" мкм нормально падает монохроматический свет с длиной волны "+(lam*1e9)+" нм.\nа) Найдите синус угла, соответствующего максимуму первого порядка.\nб) Каков будет синус угла для максимума второго порядка?\nв) Какой максимальный порядок спектра можно наблюдать для этой длины волны?";
+        h="Условие максимума дифракционной решётки d·sinφ = kλ. Для существования максимума sinφ не должен превышать 1.";
+        sol="а) sinφ₁ = λ/d = "+fmt(sine)+"\nб) sinφ₂ = 2λ/d = "+fmt(2*sine)+"\nв) kmax = целая часть d/λ = "+Math.floor(grating/lam);
+    }
+    if (topName === "Специальная теория относительности (СТО)") {
+        var beta=choice([0.6,0.8]), gamma=1/Math.sqrt(1-beta*beta), properT=rand(3,8), properL=rand(20,60);
+        q="Космический корабль движется относительно Земли со скоростью "+beta+"c. Собственное время полёта по часам на корабле равно "+properT+" лет, а собственная длина корабля составляет "+properL+" м.\nа) Чему равен релятивистский фактор γ?\nб) Сколько времени пройдёт по часам земного наблюдателя?\nв) Какую длину корабля измерит земной наблюдатель?";
+        h="γ = 1/√(1−v²/c²), t = γt₀, L = L₀/γ.";
+        sol="а) γ = 1/√(1−"+beta+"²) = "+fmt(gamma)+"\nб) t = "+fmt(gamma)+"·"+properT+" = "+fmt(gamma*properT)+" лет\nв) L = "+properL+"/"+fmt(gamma)+" = "+fmt(properL/gamma)+" м";
+    }
+    if (topName === "Квантовая оптика и физика атома") {
+        var freq=choice([5,6,8])*1e14, photon=6.63e-34*freq, work=choice([2,3,4])*1e-19, maxK=photon-work;
+        q="На металлическую пластину падает свет частотой "+freq.toExponential(0)+" Гц. Работа выхода электронов из металла равна "+work.toExponential(1)+" Дж. Постоянная Планка h = 6,63·10⁻³⁴ Дж·с.\nа) Какова энергия одного фотона?\nб) Какова максимальная кинетическая энергия вылетевшего фотоэлектрона?\nв) Чему равна максимальная скорость фотоэлектрона? Масса электрона m = 9,1·10⁻³¹ кг.";
+        h="Используйте E = hν и уравнение Эйнштейна hν = Aвых + Eк; Eк = mv²/2.";
+        sol="а) E = hν = 6,63·10⁻³⁴·"+freq.toExponential(0)+" = "+photon.toExponential(3)+" Дж\nб) Eк = "+photon.toExponential(3)+" − "+work.toExponential(1)+" = "+maxK.toExponential(3)+" Дж\nв) v = √(2Eк/m) = "+fmt(Math.sqrt(2*maxK/9.1e-31))+" м/с";
+    }
+    if (topName === "Физика атомного ядра") {
+        var halfT=choice([2,4,6]), initMass=rand(80,160), periods=halfT/2, rem=initMass/Math.pow(2,periods);
+        q="Радиоактивный препарат первоначально содержит "+initMass+" мг изотопа. Период полураспада изотопа равен 2 суткам.\nа) Сколько периодов полураспада пройдёт за "+halfT+" суток?\nб) Какая масса изотопа останется через это время?\nв) Какая масса вещества распадётся за указанный промежуток времени?";
+        h="Число периодов n = t/T. Остаток массы m = m₀/2ⁿ. Распавшаяся масса равна разности начальной и оставшейся.";
+        sol="а) n = "+halfT+"/2 = "+periods+"\nб) m = "+initMass+"/2^"+periods+" = "+fmt(rem)+" мг\nв) Δm = "+initMass+" − "+fmt(rem)+" = "+fmt(initMass-rem)+" мг";
+    }
+    if (topName === "Астрофизика") {
+        var au=rand(2,6), year=Math.sqrt(au*au*au), starT=choice([3000,4000,5000,6000]), peak=2.9e-3/starT;
+        q="Планета обращается вокруг звезды, масса которой равна массе Солнца, по почти круговой орбите радиусом "+au+" а.е. Температура поверхности звезды равна "+starT+" К. Для планетной системы использовать закон Кеплера T² = a³, а для звезды — закон смещения Вина b = 2,9·10⁻³ м·К.\nа) Чему равен период обращения планеты в земных годах?\nб) На какую длину волны приходится максимум излучения звезды?\nв) К какой области спектра относится это излучение (по полученной длине волны)?";
+        h="Для периода T = √(a³). По закону Вина λmax = b/Tзв.";
+        sol="а) T = √("+au+"³) = "+fmt(year)+" лет\nб) λmax = 2,9·10⁻³/"+starT+" = "+peak.toExponential(3)+" м\nв) λmax ≈ "+fmt(peak*1e9)+" нм — область видимого/инфракрасного излучения (в зависимости от значения)";
+    }
+    if (topName === "Физический эксперимент") {
+        var divisions=rand(30,80), scale=choice([0.1,0.2,0.5]), value=divisions*scale, error=scale/2, rel=error/value*100;
+        q="При измерении длины тела линейкой с ценой деления "+scale+" см получено показание "+fmt(value)+" см. Погрешность отсчёта принять равной половине цены деления.\nа) Чему равна абсолютная погрешность измерения?\nб) Запишите результат измерения с учётом погрешности.\nв) Чему равна относительная погрешность измерения в процентах?";
+        h="Абсолютная погрешность Δl равна половине цены деления. Относительная погрешность δ = Δl/l·100%.";
+        sol="а) Δl = "+scale+"/2 = "+fmt(error)+" см\nб) l = ("+fmt(value)+" ± "+fmt(error)+") см\nв) δ = "+fmt(error)+"/"+fmt(value)+"·100% = "+fmt(rel)+"%";
+    }
+    // Для тем, у которых пока нет отдельного банка, не выдаём фиктивные задания:
+    // используем полноценную трёхчастную задачу по ближайшему физическому разделу.
+    if (!q) {
+        var m=rand(2,8), a=rand(2,5), t=rand(3,6), v=a*t, s=a*t*t/2;
+        q="В лабораторной установке тело массой "+m+" кг начинает движение из состояния покоя с постоянным ускорением "+a+" м/с². За рассматриваемый промежуток времени прошло "+t+" с.\nа) Чему равна равнодействующая сил, действующих на тело?\nб) Какую скорость приобретёт тело к концу указанного промежутка?\nв) Какой путь пройдёт тело за это время?";
+        h="Используйте второй закон Ньютона F = ma, а также формулы v = at и S = at²/2.";
+        sol="а) F = "+m+"·"+a+" = "+m*a+" Н\nб) v = "+a+"·"+t+" = "+v+" м/с\nв) S = "+a+"·"+t+"²/2 = "+fmt(s)+" м";
+    }
+    return {q:q,h:h,s:sol};
+}
+
+function generateTaskByNumber(secIdx, topIdx, sub, taskNum) {
+    var top = CATALOG[secIdx].topics[topIdx];
+    var topName = top.name;
+
+    // Наклонная плоскость — отдельная серия полноценных задач на 3 расчёта.
+    if (topName === "Динамика" && sub === "Законы Ньютона") {
+        return taskNum % 2 === 1
+            ? buildInclinedPlaneDownTask(taskNum)
+            : buildInclinedPlaneUpTask(taskNum);
+    }
+    if (topName === "Динамика" && sub === "Сила трения" && taskNum % 3 === 0) {
+        return buildInclinedPlaneDownTask(taskNum);
+    }
+
+    return buildExamStyleTask(topName, sub, taskNum);
+}
+
+var sectionSelect = document.getElementById("section-select");
+var topicSelect = document.getElementById("topic-select");
+var subtopicSelect = document.getElementById("subtopic-select");
+
+var sectionNameEl = document.getElementById("section-name");
+var variantCounterEl = document.getElementById("variant-counter");
+var topicIconEl = document.getElementById("topic-icon");
+var topicNameEl = document.getElementById("topic-name");
+var subtopicNameEl = document.getElementById("subtopic-name");
+var saveStatusEl = document.getElementById("save-status");
+
+var questionEl = document.getElementById("question");
+var hintBox = document.getElementById("hint-box");
+var hintText = document.getElementById("hint-text");
+var solutionBox = document.getElementById("solution-box");
+var solutionText = document.getElementById("solution-text");
+
+var saved = loadProgress();
+var currentTaskNum = (typeof saved.taskNum === "number" && saved.taskNum >= 1 && saved.taskNum <= TOTAL_TASKS) ? saved.taskNum : 1;
+
+function syncSelectOptions(targetSecIdx, targetTopIdx, targetSubIdx) {
+var secIdx = (typeof targetSecIdx === "number" && CATALOG[targetSecIdx]) ? targetSecIdx : 0;
+sectionSelect.selectedIndex = secIdx;
+
+var sec = CATALOG[secIdx];
+topicSelect.innerHTML = "";
+for (var i = 0; i < sec.topics.length; i++) {
+var optT = document.createElement("option");
+optT.value = String(i);
+optT.textContent = sec.topics[i].name;
+topicSelect.appendChild(optT);
+}
+var topIdx = (typeof targetTopIdx === "number" && sec.topics[targetTopIdx]) ? targetTopIdx : 0;
+topicSelect.selectedIndex = topIdx;
+
+var top = sec.topics[topIdx];
+subtopicSelect.innerHTML = "";
+for (var j = 0; j < top.subtopics.length; j++) {
+var optS = document.createElement("option");
+optS.value = top.subtopics[j];
+optS.textContent = top.subtopics[j];
+subtopicSelect.appendChild(optS);
+}
+var subIdx = (typeof targetSubIdx === "number" && top.subtopics[targetSubIdx]) ? targetSubIdx : 0;
+subtopicSelect.selectedIndex = subIdx;
+}
+
+function renderCurrentTask() {
+var secIdx = parseInt(sectionSelect.value, 10) || 0;
+var topIdx = parseInt(topicSelect.value, 10) || 0;
+var subIdx = subtopicSelect.selectedIndex >= 0 ? subtopicSelect.selectedIndex : 0;
+
+var sec = CATALOG[secIdx] || CATALOG[0];
+var top = sec.topics[topIdx] || sec.topics[0];
+var sub = subtopicSelect.value || top.subtopics[0];
+
+sectionNameEl.textContent = sec.title;
+variantCounterEl.textContent = "Задача №" + currentTaskNum + " из " + TOTAL_TASKS;
+topicIconEl.textContent = top.icon;
+topicNameEl.textContent = top.name;
+subtopicNameEl.textContent = sub;
+
+var task = generateTaskByNumber(secIdx, topIdx, sub, currentTaskNum);
+
+hintBox.className = "hint";
+solutionBox.className = "solution";
+
+questionEl.textContent = task.q;
+hintText.textContent = task.h;
+solutionText.textContent = task.s;
+
+saveProgress({
+secIdx: secIdx,
+topIdx: topIdx,
+subIdx: subIdx,
+taskNum: currentTaskNum
+});
+saveStatusEl.textContent = "Сохранено: №" + currentTaskNum;
+}
+
+sectionSelect.addEventListener("change", function () {
+var sIdx = parseInt(sectionSelect.value, 10) || 0;
+syncSelectOptions(sIdx, 0, 0);
+currentTaskNum = 1;
+renderCurrentTask();
+});
+
+topicSelect.addEventListener("change", function () {
+var sIdx = parseInt(sectionSelect.value, 10) || 0;
+var tIdx = parseInt(topicSelect.value, 10) || 0;
+syncSelectOptions(sIdx, tIdx, 0);
+currentTaskNum = 1;
+renderCurrentTask();
+});
+
+subtopicSelect.addEventListener("change", function () {
+currentTaskNum = 1;
+renderCurrentTask();
+});
+
+document.getElementById("btn-new").addEventListener("click", function () {
+currentTaskNum = currentTaskNum >= TOTAL_TASKS ? 1 : (currentTaskNum + 1);
+renderCurrentTask();
+});
+
+document.getElementById("btn-hint").addEventListener("click", function () {
+hintBox.classList.toggle("show");
+});
+
+document.getElementById("btn-solution").addEventListener("click", function () {
+solutionBox.classList.toggle("show");
+});
+
+syncSelectOptions(saved.secIdx, saved.topIdx, saved.subIdx);
+renderCurrentTask();
+}
+
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", initPhysicsGenerator);
+} else {
+initPhysicsGenerator();
+}
+window.addEventListener("load", initPhysicsGenerator);
+</script>
+</body>
+</html>
